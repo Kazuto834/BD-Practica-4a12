@@ -139,5 +139,5 @@ El sistema web de gestión logística del Centro de Distribución **"El Pistón"
 
 ### Ejecución en Modo Estático (GitHub Pages)
 
-* **Aplicación desplegada en vivo (Modo Estático):** [https://kazuto834.github.io/BD-Practica-4y5/](https://kazuto834.github.io/BD-Practica-4y5/)
+* **Aplicación desplegada en vivo (Modo Estático):** [https://kazuto834.github.io/BD-Practica-4a12/](https://kazuto834.github.io/BD-Practica-4a12/)
 * **Comportamiento:** Esta versión corresponde a la aplicación web ejecutándose de forma 100 % estática en **GitHub Pages** (sin conexión activa a PostgreSQL ni peticiones a servidores externos). [`db-client.js`](app-almacen/js/db-client.js) carga automáticamente los datos iniciales desde [`mock-data.js`](app-almacen/js/mock-data.js) y conserva las altas, movimientos de inventario, órdenes y reportes PDF en la memoria temporal de la pestaña (`sessionStorage`) hasta que esta se cierre.
