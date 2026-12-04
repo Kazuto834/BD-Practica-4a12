@@ -36,7 +36,7 @@
 * **Ejercicio 2.1. Sus datos en RelaX**
   * *(Escriba sobre su proyecto propio consultas que cubran todos los operadores:[01-bloque-a.sql](practica6-8/consultas/01-bloque-a.sql))*
 * **Ejercicio 2.3. El álgebra del proyecto asignado**
-  * *(Tome tres de las consultas que el sistema asignado [algebra.md](practica6-8/consultas/algebra.md))*
+  * *(Tome tres de las consultas que el sistema asignado [algebra.md](practica6-8/algebra.md))*
 
 ### Parte 3
 * **Ejercicio 3.1: Normalización y dependencias funcionales:** Diseño relacional, pautas de diseño, dependencias funcionales y normalización del proyecto propio en [normalizacion.md](practica6-8/normalizacion.md)
