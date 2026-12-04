@@ -28,6 +28,7 @@
     * Script de pruebas de normalización e integridad: [005-pruebas-normalizacion.sql](practica6-8/migraciones/005-pruebas-normalizacion.sql)
 * **Trabajo individual por integrante (Álgebra relacional y descomposiciones):**
   * Mario Garcia Castillo (3 consultas propias en álgebra relacional + explicación de descomposición): [mario-garcia.md](practica6-8/integrantes/mario-garcia.md)
+  * Diego Islas Ramirez (3 consultas propias en álgebra relacional + explicación de descomposición): [diego-islas.md](practica6-8/integrantes/diego-islas.md)
 
 ### Parte 3
 * **Ejercicio 3.1: Normalización y dependencias funcionales:** Diseño relacional, pautas de diseño, dependencias funcionales y normalización del proyecto propio en [normalizacion.md](practica6-8/normalizacion.md)
