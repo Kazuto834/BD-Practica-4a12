@@ -29,7 +29,7 @@
     * Script de migración y normalización a 3FN: [004-normalizacion-3fn.sql](practica6-8/migraciones/004-normalizacion-3fn.sql)
     * Script de pruebas de normalización e integridad: [005-pruebas-normalizacion.sql](practica6-8/migraciones/005-pruebas-normalizacion.sql)
 
-### Parte 2. Entregables de la Sección (Según Archivos Subidos)
+### Parte 2.
 * **Ejercicio 2.1. Sus datos en RelaX**
   * *(Escriba sobre su proyecto propio consultas que cubran todos los operadores:[01-bloque-a.sql](practica6-8/consultas/01-bloque-a.sql))*
 * **Ejercicio 2.3. El álgebra del proyecto asignado**
