@@ -30,11 +30,17 @@
   * Mario Garcia Castillo (3 consultas propias en álgebra relacional + explicación de descomposición): [mario-garcia.md](practica6-8/integrantes/mario-garcia.md)
 
 ### Parte 3
-
-
-
-
-
+* **Ejercicio 3.1: Normalización y dependencias funcionales:** Diseño relacional, pautas de diseño, dependencias funcionales y normalización del proyecto propio en [normalizacion.md](practica6-8/normalizacion.md)
+* **Ejercicio 3.2: Álgebra relacional y consultas SQL:** Expresiones en álgebra relacional, equivalencia SQL y bloques ejecutables en [algebra.md](practica6-8/algebra.md)
+  * Bloque A de consultas: [bloque_a.sql](practica6-8/consultas/bloque_a.sql)
+  * Bloque B de consultas: [bloque_b.sql](practica6-8/consultas/bloque_b.sql)
+  * Scripts de consulta en `consultas/`: [practica6-8/consultas/](practica6-8/consultas/)
+* **Ejercicio 3.3: Migraciones y exportación RelaX:** Scripts de migración y exportación automatizada desde el contenedor
+  * Carpeta de migraciones (`003`–`005`): [practica6-8/migraciones/](practica6-8/migraciones/)
+  * Generador RelaX (`relax.py`): [relax.py](practica6-8/relax/relax.py)
+  * Salida RelaX en texto: [grupo_relax.txt](practica6-8/relax/grupo_relax.txt)
+  * Salida RelaX en JSON: [grupo_relax.json](practica6-8/relax/grupo_relax.json)
+* **Ejercicio 3.4: Almacén de datos y formas normales:** Análisis de normalización y estructura del proyecto asignado / almacén en [almacen-y-formas-normales.md](practica6-8/almacen-y-formas-normales.md)
 ---
 
 ### Prácticas 4 y 5: "Implementación de una base de datos relacional y asignación de permisos empleando DDL", "Restricciones de dominio", "Edición de valores de una base de datos relacional empleando DML" e "Integridad referencial"
