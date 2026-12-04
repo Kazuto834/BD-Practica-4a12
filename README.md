@@ -30,15 +30,7 @@
   * Mario Garcia Castillo (3 consultas propias en álgebra relacional + explicación de descomposición): [mario-garcia.md](practica6-8/integrantes/mario-garcia.md)
 
 ### Parte 3
-* **Ejercicio 1.1: Pautas de diseño:** Revisión de semántica por tabla contra las cuatro pautas informales en [normalizacion.md](practica6-8/normalizacion.md)
-* **Ejercicio 1.2: Las dependencias funcionales:** Conjunto $F$ justificado por reglas de negocio, cálculo paso a paso de cierres de atributos, conjunto mínimo e intercambio en [normalizacion.md](practica6-8/normalizacion.md)
-* **Ejercicio 1.3: Las formas normales (1FN – BCNF) y migraciones:** Análisis de formas normales, pruebas de reunión sin pérdida y preservación de dependencias en [normalizacion.md](practica6-8/normalizacion.md)
-  * Script de tabla desnormalizada de prueba: [003-tabla-desnormalizada.sql](practica6-8/migraciones/003-tabla-desnormalizada.sql)
-  * Script de migración y normalización a 3FN: [004-normalizacion-3fn.sql](practica6-8/migraciones/004-normalizacion-3fn.sql)
-  * Script de pruebas de normalización e integridad: [005-pruebas-normalizacion.sql](practica6-8/migraciones/005-pruebas-normalizacion.sql)
-  *  **Álgebra relacional y consultas (`practica6-8/consultas/`):** Expresiones de álgebra relacional, equivalencias y consultas en [algebra.md](practica6-8/algebra.md) y scripts SQL ejecutables por el contenedor.
-* **Almacén y formas normales (`practica6-8/almacen-y-formas-normales.md`):** Análisis del proyecto asignado / almacén y formas normales en [almacen-y-formas-normales.md](practica6-8/almacen-y-formas-normales.md).
-* **Exportación RelaX (`practica6-8/relax/`):** Generación automatizada desde el contenedor (`grupo_relax.txt` y `grupo_relax.json` / `grupo.txt`).
+
 
 
 
