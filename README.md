@@ -21,19 +21,15 @@
 ## Índice General de Entregables
 ### Prácticas 6, 7 y 8: "Normalización de bases de datos", "Dependencias funcionales" y "Álgebra relacional"
 
-# Parte 1
+### Parte 1
   * **Ejercicio 1.1: Pautas de diseño:** Revisión de semántica por tabla contra las cuatro pautas informales en [normalizacion.md](practica6-8/normalizacion.md)
   * **Ejercicio 1.2: Las dependencias funcionales:** Conjunto $F$ justificado por reglas de negocio, cálculo paso a paso de cierres de atributos, conjunto mínimo e intercambio en [normalizacion.md](practica6-8/normalizacion.md)
   * **Ejercicio 1.3: Las formas normales (1FN – BCNF) y migraciones:** Análisis de formas normales, pruebas de reunión sin pérdida y preservación de dependencias en [normalizacion.md](practica6-8/normalizacion.md)
     * Script de tabla desnormalizada de prueba: [003-tabla-desnormalizada.sql](practica6-8/migraciones/003-tabla-desnormalizada.sql)
     * Script de migración y normalización a 3FN: [004-normalizacion-3fn.sql](practica6-8/migraciones/004-normalizacion-3fn.sql)
     * Script de pruebas de normalización e integridad: [005-pruebas-normalizacion.sql](practica6-8/migraciones/005-pruebas-normalizacion.sql)
-* **Trabajo individual por integrante (Álgebra relacional y descomposiciones):**
-  * Mario Garcia Castillo (3 consultas propias en álgebra relacional + explicación de descomposición): [mario-garcia.md](practica6-8/integrantes/mario-garcia.md)
-  * Diego Islas Ramirez (3 consultas propias en álgebra relacional + explicación de descomposición): [diego-islas.md](practica6-8/integrantes/diego-islas.md)
-  * Montserrath Danaet González Martínez (3 consultas propias en álgebra relacional + explicación de descomposición): [danaet-gonzalez.md](practica6-8/integrantes/danaet-gonzalez.md)
 
-## Parte 2. Entregables de la Sección (Según Archivos Subidos)
+### Parte 2. Entregables de la Sección (Según Archivos Subidos)
 * **Ejercicio 2.1. Sus datos en RelaX**
   * *(Escriba sobre su proyecto propio consultas que cubran todos los operadores:[01-bloque-a.sql](practica6-8/consultas/01-bloque-a.sql))*
 * **Ejercicio 2.3. El álgebra del proyecto asignado**
@@ -51,6 +47,12 @@
   * Salida RelaX en texto: [grupo_relax.txt](practica6-8/relax/grupo_relax.txt)
   * Salida RelaX en JSON: [grupo_relax.json](practica6-8/relax/grupo_relax.json)
 * **Ejercicio 3.4: Almacén de datos y formas normales:** Análisis de normalización y estructura del proyecto asignado / almacén en [almacen-y-formas-normales.md](practica6-8/almacen-y-formas-normales.md)
+
+* **Trabajo individual por integrante (Álgebra relacional y descomposiciones):**
+  * Mario Garcia Castillo (3 consultas propias en álgebra relacional + explicación de descomposición): [mario-garcia.md](practica6-8/integrantes/mario-garcia.md)
+  * Diego Islas Ramirez (3 consultas propias en álgebra relacional + explicación de descomposición): [diego-islas.md](practica6-8/integrantes/diego-islas.md)
+  * Montserrath Danaet González Martínez (3 consultas propias en álgebra relacional + explicación de descomposición): [danaet-gonzalez.md](practica6-8/integrantes/danaet-gonzalez.md)
+
 ---
 
 ### Prácticas 4 y 5: "Implementación de una base de datos relacional y asignación de permisos empleando DDL", "Restricciones de dominio", "Edición de valores de una base de datos relacional empleando DML" e "Integridad referencial"
