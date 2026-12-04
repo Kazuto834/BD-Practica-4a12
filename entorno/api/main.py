@@ -1088,10 +1088,15 @@ def registrar_salida(mov: MovimientoInventarioIn, _user: dict = Depends(verifica
 # ============================================================================
 
 @app.get("/api/ordenes")
+@app.get("/api/ordenes")
 def listar_ordenes(user: dict = Depends(verificar_usuario)):
-    """Lista las órdenes poniendo primero las del usuario activo y luego por estatus."""
-    id_emp_activo = user.get("id_empleado")
-    sql = """
+    where_clause = ""
+    params = ()
+    if user["role"] == "empleado" and user["id_empleado"] is not None:
+        where_clause = "WHERE o.id_empleado = %s"
+        params = (int(user["id_empleado"]),)
+
+    sql = f"""
         SELECT o.id_orden, o.fecha_emision, o.estatus, e.id_empleado, e.nombre AS empleado, e.turno,
                COALESCE(
                    STRING_AGG(d.sku || ' (x' || d.cantidad_pedida || ')', ', '),
@@ -1100,23 +1105,22 @@ def listar_ordenes(user: dict = Depends(verificar_usuario)):
         FROM ORDEN_SALIDA o
         JOIN EMPLEADO e ON o.id_empleado = e.id_empleado
         LEFT JOIN DETALLE_ORDEN d ON o.id_orden = d.id_orden
+        {where_clause}
         GROUP BY o.id_orden, o.fecha_emision, o.estatus, e.id_empleado, e.nombre, e.turno
         ORDER BY
-            CASE WHEN %s IS NOT NULL AND e.id_empleado = %s THEN 0 ELSE 1 END ASC,
             CASE
-                WHEN o.estatus = 'En Proceso' THEN 1
+                WHEN o.estatus = 'En Despacho' THEN 1
                 WHEN o.estatus = 'Pendiente' THEN 2
-                WHEN o.estatus = 'Completada' THEN 3
-                ELSE 4
+                ELSE 3
             END ASC,
             o.fecha_emision ASC,
             o.id_orden ASC;
     """
     with get_conn() as conn:
         with conn.cursor() as cur:
-            cur.execute(sql, (id_emp_activo, id_emp_activo))
+            cur.execute(sql, params)
             return cur.fetchall()
-
+        
 
 @app.post("/api/ordenes")
 def crear_orden(orden: OrdenIn, user: dict = Depends(verificar_usuario)):
