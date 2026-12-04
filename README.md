@@ -20,6 +20,7 @@
 
 ## Índice General de Entregables
 ### Prácticas 6, 7 y 8: "Normalización de bases de datos", "Dependencias funcionales" y "Álgebra relacional"
+
 # Parte 1
   * **Ejercicio 1.1: Pautas de diseño:** Revisión de semántica por tabla contra las cuatro pautas informales en [normalizacion.md](practica6-8/normalizacion.md)
   * **Ejercicio 1.2: Las dependencias funcionales:** Conjunto $F$ justificado por reglas de negocio, cálculo paso a paso de cierres de atributos, conjunto mínimo e intercambio en [normalizacion.md](practica6-8/normalizacion.md)
@@ -32,7 +33,7 @@
   * Diego Islas Ramirez (3 consultas propias en álgebra relacional + explicación de descomposición): [diego-islas.md](practica6-8/integrantes/diego-islas.md)
   * Montserrath Danaet González Martínez (3 consultas propias en álgebra relacional + explicación de descomposición): [danaet-gonzalez.md](practica6-8/integrantes/danaet-gonzalez.md)
 
-### Parte 2. Entregables de la Sección (Según Archivos Subidos)
+## Parte 2. Entregables de la Sección (Según Archivos Subidos)
 * **Ejercicio 2.1. Sus datos en RelaX**
   * *(Escriba sobre su proyecto propio consultas que cubran todos los operadores:[01-bloque-a.sql](practica6-8/consultas/01-bloque-a.sql))*
 * **Ejercicio 2.3. El álgebra del proyecto asignado**
