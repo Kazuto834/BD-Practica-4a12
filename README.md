@@ -1,4 +1,26 @@
-# Prácticas 4 y 5: "Implementación de una base de datos relacional y asignación de permisos empleando DDL", "Restricciones de dominio", "Edición de valores de una base de datos relacional empleando DML" e "Integridad referencial"
+## Datos del Equipo
+* **Carrera:** Ingeniería en Sistemas Computacionales
+* **Plan de Estudios:** 2020
+* **Unidad de Aprendizaje:** Bases de Datos
+* **Grupo:** 3CV2
+* **Integrantes:**
+  * Garcia Castillo Mario — Boleta: 2025630545
+  * González Martínez Danaet Montserrath — Boleta: 2025630554
+  * Islas Ramirez Diego — Boleta: 2025630905
+
+---
+
+## Proyectos de Trabajo
+* **Proyecto Propio:** Sistema de Gestión de Almacén y Centro de Distribución Automotriz **"El Pistón"**
+* **Nota sobre el desarrollo y verificación de la aplicación:** La aplicación contenida en este repositorio ha alcanzado un estado de funcionamiento con el apoyo de agentes de inteligencia artificial. Como parte del flujo de trabajo, se procuró revisar y comprender el código generado para identificar las acciones realizadas por dichos agentes, y se comprobó el funcionamiento del sistema antes de realizar la carga definitiva al repositorio.
+* **Proyecto Asignado:** **Obra pública municipal** 
+  * Repositorio / Fork: [`Fork-PublicMunicipalWorks_IJCOPI`](https://github.com/Kazuto834/Fork-PublicMunicipalWorks_IJCOPI)
+
+
+
+
+
+## Prácticas 4 y 5: "Implementación de una base de datos relacional y asignación de permisos empleando DDL", "Restricciones de dominio", "Edición de valores de una base de datos relacional empleando DML" e "Integridad referencial"
 
 ## Datos del Equipo
 * **Carrera:** Ingeniería en Sistemas Computacionales
