@@ -16,35 +16,47 @@
 * **Proyecto Asignado:** **Obra pública municipal** 
   * Repositorio / Fork: [`Fork-PublicMunicipalWorks_IJCOPI`](https://github.com/Kazuto834/Fork-PublicMunicipalWorks_IJCOPI)
 
-
-
-
-
-## Prácticas 4 y 5: "Implementación de una base de datos relacional y asignación de permisos empleando DDL", "Restricciones de dominio", "Edición de valores de una base de datos relacional empleando DML" e "Integridad referencial"
-
-## Datos del Equipo
-* **Carrera:** Ingeniería en Sistemas Computacionales
-* **Plan de Estudios:** 2020
-* **Unidad de Aprendizaje:** Bases de Datos
-* **Grupo:** 3CV2
-* **Integrantes:**
-  * Garcia Castillo Mario — Boleta: 2025630545
-  * González Martínez Danaet Montserrath — Boleta: 2025630554
-  * Islas Ramirez Diego — Boleta: 2025630905
-
----
-
-## Proyectos de Trabajo
-* **Proyecto Propio:** Sistema de Gestión de Almacén y Centro de Distribución Automotriz **"El Pistón"**
-* **Nota sobre el desarrollo y verificación de la aplicación:** La aplicación contenida en este repositorio ha alcanzado un estado de funcionamiento con el apoyo de agentes de inteligencia artificial. Como parte del flujo de trabajo, se procuró revisar y comprender el código generado para identificar las acciones realizadas por dichos agentes, y se comprobó el funcionamiento del sistema antes de realizar la carga definitiva al repositorio.
-* **Proyecto Asignado:** **Obra pública municipal** 
-  * Repositorio / Fork: [`Fork-PublicMunicipalWorks_IJCOPI`](https://github.com/Kazuto834/Fork-PublicMunicipalWorks_IJCOPI)
-
 ---
 
 ## Índice General de Entregables
+### Prácticas 6, 7 y 8: "Normalización de bases de datos", "Dependencias funcionales" y "Álgebra relacional"
 
-### Parte 1. Práctica 4: DDL, Restricciones de Dominio, Carga Masiva y Seguridad
+### Parte 1
+  * **Ejercicio 1.1: Pautas de diseño:** Revisión de semántica por tabla contra las cuatro pautas informales en [normalizacion.md](practica6-8/normalizacion.md)
+  * **Ejercicio 1.2: Las dependencias funcionales:** Conjunto $F$ justificado por reglas de negocio, cálculo paso a paso de cierres de atributos, conjunto mínimo e intercambio en [normalizacion.md](practica6-8/normalizacion.md)
+  * **Ejercicio 1.3: Las formas normales (1FN – BCNF) y migraciones:** Análisis de formas normales, pruebas de reunión sin pérdida y preservación de dependencias en [normalizacion.md](practica6-8/normalizacion.md)
+    * Script de tabla desnormalizada de prueba: [003-tabla-desnormalizada.sql](practica6-8/migraciones/003-tabla-desnormalizada.sql)
+    * Script de migración y normalización a 3FN: [004-normalizacion-3fn.sql](practica6-8/migraciones/004-normalizacion-3fn.sql)
+    * Script de pruebas de normalización e integridad: [005-pruebas-normalizacion.sql](practica6-8/migraciones/005-pruebas-normalizacion.sql)
+
+### Parte 2.
+* **Ejercicio 2.1. Sus datos en RelaX**
+  * *(Escriba sobre su proyecto propio consultas que cubran todos los operadores:[01-bloque-a.sql](practica6-8/consultas/01-bloque-a.sql))*
+* **Ejercicio 2.3. El álgebra del proyecto asignado**
+  * *(Tome tres de las consultas que el sistema asignado [algebra.md](practica6-8/algebra.md))*
+
+### Parte 3
+* **Ejercicio 3.1: Normalización y dependencias funcionales:** Diseño relacional, pautas de diseño, dependencias funcionales y normalización del proyecto propio en [normalizacion.md](practica6-8/normalizacion.md)
+* **Ejercicio 3.2: Álgebra relacional y consultas SQL:** Expresiones en álgebra relacional, equivalencia SQL y bloques ejecutables en [algebra.md](practica6-8/algebra.md)
+  * Bloque A de consultas: [bloque_a.sql](practica6-8/consultas/bloque_a.sql)
+  * Bloque B de consultas: [bloque_b.sql](practica6-8/consultas/bloque_b.sql)
+  * Scripts de consulta en `consultas/`: [practica6-8/consultas/](practica6-8/consultas/)
+* **Ejercicio 3.3: Migraciones y exportación RelaX:** Scripts de migración y exportación automatizada desde el contenedor
+  * Carpeta de migraciones (`003`–`005`): [practica6-8/migraciones/](practica6-8/migraciones/)
+  * Generador RelaX (`relax.py`): [relax.py](practica6-8/relax/relax.py)
+  * Salida RelaX en texto: [grupo_relax.txt](practica6-8/relax/grupo_relax.txt)
+  * Salida RelaX en JSON: [grupo_relax.json](practica6-8/relax/grupo_relax.json)
+* **Ejercicio 3.4: Almacén de datos y formas normales:** Análisis de normalización y estructura del proyecto asignado / almacén en [almacen-y-formas-normales.md](practica6-8/almacen-y-formas-normales.md)
+
+* **Trabajo individual por integrante (Álgebra relacional y descomposiciones):**
+  * Mario Garcia Castillo (3 consultas propias en álgebra relacional + explicación de descomposición): [mario-garcia.md](practica6-8/integrantes/mario-garcia.md)
+  * Diego Islas Ramirez (3 consultas propias en álgebra relacional + explicación de descomposición): [diego-islas.md](practica6-8/integrantes/diego-islas.md)
+  * Montserrath Danaet González Martínez (3 consultas propias en álgebra relacional + explicación de descomposición): [danaet-gonzalez.md](practica6-8/integrantes/danaet-gonzalez.md)
+
+---
+
+### Prácticas 4 y 5: "Implementación de una base de datos relacional y asignación de permisos empleando DDL", "Restricciones de dominio", "Edición de valores de una base de datos relacional empleando DML" e "Integridad referencial"
+#### Parte 1. Práctica 4: DDL, Restricciones de Dominio, Carga Masiva y Seguridad
 * **Ejercicio 1.1: Tipos de dato y dominios**
   * Documento analítico: [dominios.md](practica4/dominios.md)
   * Script de migración DDL: [001-dominios.sql](practica4/migraciones/001-dominios.sql)
@@ -71,9 +83,7 @@
   * Script de verificación y carga: [scripts-carga-asignado.sql](practica4/proyecto-asignado/scripts-carga-asignado.sql)
   * Script de pruebas de restricciones propuestas: [pruebas-dominio-asignado.sql](practica4/proyecto-asignado/pruebas-dominio-asignado.sql)
 
----
-
-### Parte 2. Práctica 5: Claves Foráneas, Acciones Referenciales, Transacciones y DML
+#### Parte 2. Práctica 5: Claves Foráneas, Acciones Referenciales, Transacciones y DML
 * **Ejercicio 2.1: Las claves foráneas del proyecto propio**
   * Matriz exhaustiva de claves foráneas y cardinalidad: [referencias.md](practica5/referencias.md)
 * **Ejercicio 2.2: Acciones referenciales (CASCADE, RESTRICT, SET NULL)**
@@ -113,6 +123,8 @@ El sistema web de gestión logística del Centro de Distribución **"El Pistón"
   * Datos semilla iniciales: [`entorno/db/init/02-datos-semilla.sql`](entorno/db/init/02-datos-semilla.sql)
   * Pruebas manuales de restricciones: [`entorno/db/pruebas/prueba-de-restricciones.sql`](entorno/db/pruebas/prueba-de-restricciones.sql)
 
+---
+
 ### Ejecución Local Conectada a PostgreSQL (Docker Desktop)
 
 1. **Construir y levantar los contenedores:**
@@ -147,7 +159,9 @@ El sistema web de gestión logística del Centro de Distribución **"El Pistón"
    2. Cambie únicamente el puerto externo (el número a la izquierda de los dos puntos) por otro disponible en su equipo, por ejemplo de `"5433:5432"` a `"5434:5432"` (conserve intacto el `5432` interno y la variable `DATABASE_URL` de la API).
    3. Aplique el cambio ejecutando `docker compose up -d` dentro de [`entorno/`](entorno/) e ingrese ese mismo puerto nuevo (`5434`) en **pgAdmin 4**.
 
+---
+
 ### Ejecución en Modo Estático (GitHub Pages)
 
-* **Aplicación desplegada en vivo (Modo Estático):** [https://kazuto834.github.io/BD-Practica-4y5/](https://kazuto834.github.io/BD-Practica-4y5/)
+* **Aplicación desplegada en vivo (Modo Estático):** [https://kazuto834.github.io/BD-Practica-4a12/](https://kazuto834.github.io/BD-Practica-4a12/)
 * **Comportamiento:** Esta versión corresponde a la aplicación web ejecutándose de forma 100 % estática en **GitHub Pages** (sin conexión activa a PostgreSQL ni peticiones a servidores externos). [`db-client.js`](app-almacen/js/db-client.js) carga automáticamente los datos iniciales desde [`mock-data.js`](app-almacen/js/mock-data.js) y conserva las altas, movimientos de inventario, órdenes y reportes PDF en la memoria temporal de la pestaña (`sessionStorage`) hasta que esta se cierre.
