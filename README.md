@@ -17,8 +17,40 @@
   * Repositorio / Fork: [`Fork-PublicMunicipalWorks_IJCOPI`](https://github.com/Kazuto834/Fork-PublicMunicipalWorks_IJCOPI)
 
 ---
-
 ## Índice General de Entregables
+
+### Prácticas 9, 10, 11 y 12: "Cálculo relacional", "Desarrollo de consultas simples empleando SQL", "Desarrollo de subconsultas empleando SQL" y "Creación de disparadores y procedimientos almacenados"
+
+#### Parte 1. Cálculo relacional
+* **Ejercicio 1.1: Consultas en cálculo de tuplas:** Cinco consultas en Cálculo Relacional de Tuplas (TRC) probadas en RelaX (con uso de `EXISTS` y cuantificación universal mediante doble `NOT EXISTS`), capturas de evidencia y equivalentes en PostgreSQL 16 en [calculo.md](practica9-12/calculo.md)
+  * Evidencias de ejecución en RelaX (TRC): [practica9-12/evidencias/](practica9-12/evidencias/)
+* **Ejercicio 1.2: Cálculo de dominios:** Expresión en Cálculo Relacional de Dominios (DRC) y comparación de variables y legibilidad frente al cálculo de tuplas en [calculo.md](practica9-12/calculo.md)
+* **Ejercicio 1.3: Una pregunta en tres lenguajes:** Consulta de división expresada en Álgebra Relacional, Cálculo Relacional de Tuplas y SQL, con análisis procedural vs. declarativo en [calculo.md](practica9-12/calculo.md)
+
+#### Parte 2. Crear y editar la base
+* *(Enlace a scripts de reconstrucción desde cero, vistas, portabilidad en [portabilidad.md](practica9-12/portabilidad.md) y edición en lote)*
+
+#### Parte 3. Consultas en SQL
+* **Ejercicio 3.1: Consultas sobre el proyecto propio (Bloque A — Consultas 1 a 14):** Preguntas del dominio, sentencias ejecutables, resultados y verificación en [consultas.md](practica9-12/consultas.md)
+  * Proyección, duplicados y orden (2 consultas): [01-proyeccion.sql](practica9-12/consultas/01-proyeccion.sql)
+  * Condiciones (`LIKE`, `BETWEEN`, `IN`, manejo de `NULL`) (3 consultas): [02-condiciones.sql](practica9-12/consultas/02-condiciones.sql)
+  * Funciones agregadas (`COUNT`, `SUM`, `AVG`, `MIN`, `MAX` y comportamiento ante nulos) (2 consultas): [03-agregadas.sql](practica9-12/consultas/03-agregadas.sql)
+  * Agrupación (`GROUP BY` y `HAVING` vs. `WHERE`) (3 consultas): [04-agrupacion.sql](practica9-12/consultas/04-agrupacion.sql)
+  * Reuniones (interna, externa, autorreunión y de 3 o más tablas) (4 consultas): [05-reuniones.sql](practica9-12/consultas/05-reuniones.sql)
+* **Ejercicio 3.2: Preguntas 21 a 40 de `universidad_avanzada`:** *(Pendiente de enlace por el integrante asignado)*
+* **Ejercicio 3.3: Rendimiento e índices (`EXPLAIN ANALYZE`):** *(Pendiente de enlace por el integrante asignado)*
+* **Ejercicio 3.4: Consultas analíticas sobre el almacén asignado:** *(Pendiente de enlace por el integrante asignado)*
+
+#### Parte 4. Disparadores y procedimientos almacenados
+* *(Pendiente de enlace a [disparadores.md](practica9-12/disparadores.md) y [procedimientos.md](practica9-12/procedimientos.md) por el integrante asignado)*
+
+#### Trabajo individual por integrante (Cálculo/Álgebra relacional, subconsultas correlacionadas y explicación de disparadores)
+* Diego Islas Ramirez (3 consultas propias con subconsultas correlacionadas y cálculo/álgebra relacional + explicación de disparador): [diego-islas.md](practica9-12/integrantes/diego-islas.md)
+* Mario Garcia Castillo: [mario-garcia.md](practica9-12/integrantes/mario-garcia.md)
+* Danaet Montserrath González Martínez:  [danaet-gonzalez.md](practica9-12/integrantes/danaet-gonzalez.md)
+
+
+---
 ### Prácticas 6, 7 y 8: "Normalización de bases de datos", "Dependencias funcionales" y "Álgebra relacional"
 
 ### Parte 1
