@@ -1,0 +1,1 @@
+-- Poblamiento gestionado automáticamente desde practica4/datos/*.csv por piston_api al iniciar Docker.
