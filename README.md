@@ -49,12 +49,18 @@
 #### Parte 4. Disparadores y procedimientos almacenados
 * **Ejercicio 4.1: El dato derivado de la Práctica 5.1 (`grupos.inscritos` en `universidad_avanzada`):** Documentación en [ejercicio-4-1-universidad.md](practica9-12/ejercicio-4-1-universidad.md), migración en [006-triggers-universidad.sql](practica9-12/migraciones/006-triggers-universidad.sql) y pruebas en [prueba-triggers-universidad.sql](practica9-12/pruebas/prueba-triggers-universidad.sql)
 * **Ejercicio 4.2: Disparadores del proyecto propio ("El Pistón"):** Documentación en [disparadores.md](practica9-12/disparadores.md), migración en [007-triggers-piston.sql](practica9-12/migraciones/007-triggers-piston.sql) y pruebas en [prueba-triggers-piston.sql](practica9-12/pruebas/prueba-triggers-piston.sql)
-* *(Pendiente de enlace a [procedimientos.md](practica9-12/procedimientos.md) por el integrante asignado)*
+* **Ejercicio 4.3: Procedimientos almacenados con validación y pruebas:** Definición en PL/pgSQL, validación de datos, pruebas de ejecución y portabilidad en [procedimientos.md](practica9-12/procedimientos.md)
+* **Ejercicio 4.4: Permisos `EXECUTE` y actualización de matriz de P4:** Revocación de escritura directa, `SECURITY DEFINER`, concesión de `EXECUTE` y matriz actualizada en [permisos-execute.md](practica9-12/permisos-execute.md) y en [permisos.md](practica4/permisos.md)
+
+#### Parte 5. Contenedor final
+* **Contenedor final, orquestación y CI/CD:** Script de ejecución, `compose.yaml` y flujo de GitHub Actions en [contenedor-final.md](practica9-12/contenedor-final.md)
+  * **Estado del flujo:** ![CI - Validación SQL](https://github.com/Kazuto834/BD-Practica-4a12/actions/workflows/ci-pr.yml/badge.svg)
+
 
 #### Trabajo individual por integrante (Cálculo/Álgebra relacional, subconsultas correlacionadas y explicación de disparadores)
 * Diego Islas Ramirez (3 consultas propias con subconsultas correlacionadas y cálculo/álgebra relacional + explicación de disparador): [diego-islas.md](practica9-12/integrantes/diego-islas.md)
 * Mario Garcia Castillo (3 consultas propias con cálculo/álgebra relacional + explicación de `trg_validar_stock_detalle_orden`): [mario-garcia.md](practica9-12/integrantes/mario-garcia.md)
-* Danaet Montserrath González Martínez:  [danaet-gonzalez.md](practica9-12/integrantes/danaet-gonzalez.md)
+* Danaet Montserrath González Martínez (3 consultas propias con cálculo/álgebra relacional + explicación de `trg_validar_stock_despacho`):  [danaet-gonzalez.md](practica9-12/integrantes/danaet-gonzalez.md)
 
 
 ---
