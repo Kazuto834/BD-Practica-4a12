@@ -54,8 +54,7 @@
 
 #### Parte 5. Contenedor final
 * **Contenedor final, orquestación y CI/CD:** Script de ejecución, `compose.yaml` y flujo de GitHub Actions en [contenedor-final.md](practica9-12/contenedor-final.md)
-  * **Estado del flujo:** ![CI - Validación SQL](https://github.com/Kazuto834/BD-Practica-4a12/actions/workflows/ci-pr.yml/badge.svg)
-
+  
 
 #### Trabajo individual por integrante (Cálculo/Álgebra relacional, subconsultas correlacionadas y explicación de disparadores)
 * Diego Islas Ramirez (3 consultas propias con subconsultas correlacionadas y cálculo/álgebra relacional + explicación de disparador): [diego-islas.md](practica9-12/integrantes/diego-islas.md)
