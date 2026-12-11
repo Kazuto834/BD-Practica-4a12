@@ -121,7 +121,14 @@
         </div>
 
         <div class="card">
-          <h2>Catálogo Registrado</h2>
+          <div class="card-header">
+            <div>
+              <h2>Catálogo Registrado</h2>
+              <span style="color: var(--muted); font-size: 0.84rem;">
+                Stock Total sincronizado automáticamente por trigger sobre INVENTARIO_FISICO
+              </span>
+            </div>
+          </div>
           <div class="table-wrap">
             <table>
               <thead>
@@ -144,7 +151,15 @@
       <!-- TAB 3: ÓRDENES DE SALIDA -->
       <section id="tab-ordenes" class="tab-panel">
         <div class="card">
-          <h2>Asignar Nueva Orden de Salida</h2>
+          <div class="card-header">
+            <div>
+              <h2>Asignar Nueva Orden de Salida</h2>
+              <span style="color: var(--muted); font-size: 0.84rem;">
+                Validación activa de existencias físicas y registro automático en bitácora
+              </span>
+            </div>
+            <span id="ord-stock-disponible-pill" class="stock-live-pill">Stock disponible: —</span>
+          </div>
           <form id="form-orden" class="grid-form">
             <label>ID Orden <input type="number" id="ord-id" value="5003" required /></label>
             <label>Empleado Asignado <select id="ord-empleado" required></select></label>
@@ -179,9 +194,9 @@
         <div class="card">
           <div class="card-header">
             <div>
-              <h2>Reportes Operativos y Gerenciales</h2>
+              <h2>Reportes Operativos, Gerenciales y Auditoría</h2>
               <span style="color: var(--muted); font-size: 0.85rem;">
-                Consulta en tiempo real de stock por ubicación, eficiencia y disponibilidad
+                Consulta en tiempo real de stock, eficiencia, capacidad y bitácora de entregas
               </span>
             </div>
             <div id="zona-exportacion-pdf"></div>
@@ -239,6 +254,32 @@
             </div>
           </div>
         </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>4. Bitácora de Auditoría y Trazabilidad de Entregas</h2>
+              <span style="color: var(--muted); font-size: 0.84rem;">
+                Historial generado por trigger al registrar, tomar (En Proceso), completar o cancelar órdenes
+              </span>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th># Evento</th>
+                  <th>Orden</th>
+                  <th>Operación</th>
+                  <th>Transición de Estatus</th>
+                  <th>Responsable</th>
+                  <th>Fecha y Hora</th>
+                </tr>
+              </thead>
+              <tbody id="rep-auditoria"></tbody>
+            </table>
+          </div>
+        </div>
       </section>
 
       <!-- TAB 5: REGISTRO DE PERSONAL (SOLO ADMIN) -->
@@ -248,8 +289,19 @@
     </div>
   </main>
 
-  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
+  <!-- MODAL DE TRAZABILIDAD DE ORDEN -->
+  <div id="modal-trazabilidad" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h3 id="modal-trazabilidad-titulo">Historial de Orden</h3>
+          <span id="modal-trazabilidad-subtitulo" style="color: var(--muted); font-size: 0.84rem;"></span>
+        </div>
+        <button type="button" id="btn-cerrar-modal-trazabilidad" class="btn-small">Cerrar ✕</button>
+      </div>
+      <div id="modal-trazabilidad-body" class="timeline-list"></div>
+    </div>
+  </div>
 
   <script src="js/mock-data.js"></script>
   <script src="js/db-client.js"></script>

@@ -2,7 +2,7 @@
 // app.js
 // Controlador Principal de Interfaz — Almacenes El Pistón
 // Gestiona pestañas, autenticación, filtros múltiples, combobox buscables,
-// tablas de inventario/catálogo/órdenes, reportes gerenciales y PDF offline.
+// tablas de inventario/catálogo/órdenes, reportes gerenciales, bitácora y PDF.
 // ============================================================================
 
 // ============================================================================
@@ -17,16 +17,27 @@ let cacheReportes = {
   stock_por_ubicacion: [],
   eficiencia_recoleccion: [],
   ubicaciones_vacias: [],
+  bitacora_auditoria: [],
 };
 let cacheReportesFiltrados = {
   stock_por_ubicacion: [],
   eficiencia_recoleccion: [],
   ubicaciones_vacias: [],
+  bitacora_auditoria: [],
 };
 
-let reporteActivoTab = "stock"; // "stock" | "eficiencia" | "capacidad"
+let reporteActivoTab = "stock"; // "stock" | "eficiencia" | "capacidad" | "bitacora"
 const filtrosMultiples = {};
 const selectComboboxRegistry = new Map();
+
+// Conserva la última selección en los formularios operativos entre recargas
+const ultimaSeleccionFormularios = {
+  movTipo: null,
+  movSku: null,
+  movUbicacion: null,
+  ordSku: null,
+  ordEmpleado: null,
+};
 
 // ============================================================================
 // 2. Utilidades de Búsqueda Ortográfica y Componentes de Filtrado
@@ -51,10 +62,6 @@ function normalizarOrtografia(valor) {
     .trim();
 }
 
-/**
- * Coincidencia insensible a mayúsculas y acentos, respetando el orden secuencial
- * de los tokens escritos por el usuario.
- */
 function coincideBusquedaEstricta(query, camposTexto) {
   const qNorm = normalizarOrtografia(query);
   if (!qNorm) return true;
@@ -130,9 +137,6 @@ function pasaFiltroMultiple(key, valor) {
   return sel.has(String(valor ?? ""));
 }
 
-/**
- * Construye o actualiza un menú desplegable con selección múltiple y buscador interno.
- */
 function sincronizarMultiSelect({ container, key, etiqueta, opciones, onChange }) {
   const seleccion = obtenerSeleccionMultiple(key);
   const opcionesUnicas = [...new Set(opciones.map((o) => String(o)).filter((o) => o !== ""))];
@@ -244,9 +248,6 @@ function sincronizarMultiSelect({ container, key, etiqueta, opciones, onChange }
   });
 }
 
-/**
- * Convierte un <select> HTML nativo en un combobox buscable con validación estricta.
- */
 function sincronizarSelectBuscable(selectId, placeholder = "Escribe o elige una opción...") {
   const select = document.getElementById(selectId);
   if (!select) return;
@@ -367,7 +368,7 @@ function asegurarBarraFiltrosTabla(tbodyId, toolbarId) {
 }
 
 // ============================================================================
-// 3. Notificaciones, Campos de Contraseña y Control de Pestañas
+// 3. Notificaciones, Indicador de Stock en Inventario Físico y Pestañas
 // ============================================================================
 
 function showAlert(msg) {
@@ -375,6 +376,82 @@ function showAlert(msg) {
   box.textContent = msg;
   box.classList.remove("hidden");
   setTimeout(() => box.classList.add("hidden"), 4500);
+}
+
+/**
+ * Traslada el badge de "Stock disponible" desde Órdenes de Salida hacia
+ * la tarjeta de Movimientos en Inventario Físico, donde pertenece.
+ */
+function reubicarBadgeStockAInventario() {
+  const cardOrdenes = document.getElementById("form-orden")?.closest(".card");
+  const cardMovimientos = document.getElementById("form-movimiento")?.closest(".card");
+  if (!cardMovimientos) return;
+
+  let badge = document.getElementById("inv-stock-disponible");
+
+  if (!badge && cardOrdenes) {
+    for (const el of cardOrdenes.querySelectorAll("span, div, p, strong")) {
+      if (el.children.length === 0 && el.textContent.trim().startsWith("Stock disponible:")) {
+        badge = el;
+        badge.id = "inv-stock-disponible";
+        break;
+      }
+    }
+  }
+
+  if (!badge) {
+    badge = document.createElement("span");
+    badge.id = "inv-stock-disponible";
+    badge.className = "status-badge status-live";
+    badge.textContent = "Stock disponible: —";
+  }
+
+  let headerMov = cardMovimientos.querySelector(".card-header");
+  if (!headerMov) {
+    const h2 = cardMovimientos.querySelector("h2");
+    if (h2) {
+      headerMov = document.createElement("div");
+      headerMov.className = "card-header";
+      h2.parentElement.insertBefore(headerMov, h2);
+      headerMov.appendChild(h2);
+    }
+  }
+
+  if (headerMov && badge.parentElement !== headerMov) {
+    headerMov.appendChild(badge);
+  }
+}
+
+/**
+ * Actualiza el indicador "Stock disponible" en Inventario Físico
+ * según el producto (#mov-sku) y ubicación (#mov-ubicacion) seleccionados.
+ */
+function actualizarIndicadoresStockDisponible() {
+  reubicarBadgeStockAInventario();
+
+  const badge = document.getElementById("inv-stock-disponible");
+  if (!badge) return;
+
+  const skuMov = document.getElementById("mov-sku")?.value || "";
+  const ubiMov = Number(document.getElementById("mov-ubicacion")?.value || 0);
+
+  if (!skuMov) {
+    badge.textContent = "Stock disponible: —";
+    return;
+  }
+
+  const prodMov = cacheProductos.find((p) => p.sku === skuMov);
+  const invCelda = cacheInventario.find(
+    (i) => i.sku === skuMov && Number(i.id_ubicacion) === ubiMov
+  );
+  const stockCelda = invCelda ? Number(invCelda.cantidad) : 0;
+  const stockGlobal = prodMov
+    ? Number(prodMov.stock_total ?? 0)
+    : cacheInventario
+        .filter((i) => i.sku === skuMov)
+        .reduce((acc, i) => acc + Number(i.cantidad), 0);
+
+  badge.textContent = `Stock disponible: ${stockCelda} u. en rack (${stockGlobal} u. total)`;
 }
 
 function campoPasswordHTML({
@@ -504,6 +581,7 @@ function renderControlExportacionPDF() {
     stock: "Descargar PDF: Stock y Carga",
     eficiencia: "Descargar PDF: Eficiencia de Recolección",
     capacidad: "Descargar PDF: Capacidad de Racks",
+    bitacora: "Descargar PDF: Bitácora de Auditoría",
   };
 
   zonaPdf.innerHTML = `<button type="button" id="btn-descargar-pdf" class="btn-primary">${titulosBoton[reporteActivoTab] || "Descargar Reporte en PDF"}</button>`;
@@ -696,7 +774,7 @@ function renderSeccionPersonal() {
         <div class="card">
           <h2>Escalar a Administrador</h2>
           <p style="color: var(--muted); font-size: 0.9rem; margin-bottom: 1rem;">
-            Inicia sesión con la cuenta de Administrador para registrar trabajadores, asignar correos/contraseñas o descargar PDFs:
+            Inicia sesión con la cuenta de Administrador para registrar trabajadores, asignar correos/contraseñas, consultar reportes o descargar PDFs:
           </p>
           <form id="form-admin-login" class="grid-form" style="grid-template-columns: 1fr;">
             <label>
@@ -1094,12 +1172,9 @@ function obtenerPrioridadOrden(estatus) {
   if (norm === "en proceso" || norm === "en despacho" || norm === "picking") return 1;
   if (norm === "pendiente") return 2;
   if (norm === "completada" || norm === "despachado") return 3;
-  return 4; // Cancelada
+  return 4;
 }
 
-/**
- * Indica si la orden está asignada directamente al trabajador en sesión.
- */
 function esOrdenDelUsuarioActivo(orden) {
   if (window.dbClient.idEmpleado === null || window.dbClient.idEmpleado === undefined) {
     return false;
@@ -1107,12 +1182,6 @@ function esOrdenDelUsuarioActivo(orden) {
   return Number(orden.id_empleado) === Number(window.dbClient.idEmpleado);
 }
 
-/**
- * Determina si la sesión actual tiene permiso para cambiar el estatus de la orden:
- * - Trabajador registrado (operativo o admin): solo sus propias órdenes.
- * - Cuenta maestra Admin (.env, sin id_empleado): cualquier orden.
- * - Modo estático: cualquier orden.
- */
 function puedeGestionarOrden(orden) {
   if (!window.dbClient.isPostgres) {
     if (window.dbClient.idEmpleado === null) return true;
@@ -1237,8 +1306,34 @@ function aplicarFiltroOrdenes() {
 }
 
 // ============================================================================
-// 9. Pestaña 4: Reportes Gerenciales y Generador PDF Nativo Offline
+// 9. Pestaña 4: Reportes Gerenciales, Bitácora y Generador PDF Offline
 // ============================================================================
+
+function obtenerTarjetaBitacora() {
+  const porId = document.getElementById("rep-bitacora") || document.getElementById("tabla-bitacora");
+  if (porId) return porId.closest(".card");
+
+  const tabReportes = document.getElementById("tab-reportes");
+  if (!tabReportes) return null;
+
+  for (const card of tabReportes.querySelectorAll(".card")) {
+    const h2 = card.querySelector("h2");
+    if (h2 && normalizarOrtografia(h2.textContent).includes("bitacora")) {
+      return card;
+    }
+  }
+  return null;
+}
+
+function obtenerTbodyBitacora() {
+  const card = obtenerTarjetaBitacora();
+  if (!card) return null;
+  const tbody = card.querySelector("tbody");
+  if (tbody && !tbody.id) {
+    tbody.id = "rep-bitacora";
+  }
+  return tbody;
+}
 
 function obtenerTarjetasReportes() {
   const repStock = document.getElementById("rep-stock");
@@ -1248,6 +1343,7 @@ function obtenerTarjetasReportes() {
     stock: repStock ? repStock.closest(".card") : null,
     eficiencia: repEfic ? repEfic.closest(".card") : null,
     capacidad: repVacias ? repVacias.closest(".card") : null,
+    bitacora: obtenerTarjetaBitacora(),
   };
 }
 
@@ -1277,6 +1373,36 @@ function asegurarSubtabsReportes() {
     parent.classList.remove("grid-2");
   }
 
+  const bloqueoPrevio = document.getElementById("reportes-bloqueo-admin");
+
+  if (window.dbClient.isPostgres && !window.dbClient.isAdmin()) {
+    Object.values(tarjetas).forEach((card) => {
+      if (card) card.classList.add("hidden");
+    });
+    const navExistente = document.getElementById("reportes-subtabs-nav");
+    if (navExistente) navExistente.classList.add("hidden");
+
+    if (!bloqueoPrevio) {
+      const aviso = document.createElement("div");
+      aviso.id = "reportes-bloqueo-admin";
+      aviso.className = "card";
+      aviso.innerHTML = `
+        <h2>Reportes Gerenciales Restringidos (Solo Administrador)</h2>
+        <p style="color: var(--muted);">
+          Los indicadores de stock por ubicación, eficiencia del personal, capacidad de racks y bitácora están disponibles únicamente para cuentas de Administrador.
+          Puedes escalar privilegios desde la pestaña <strong>Personal</strong>.
+        </p>
+      `;
+      parent.insertBefore(aviso, primeraTarjeta);
+    }
+    renderControlExportacionPDF();
+    return;
+  }
+
+  if (bloqueoPrevio) {
+    bloqueoPrevio.remove();
+  }
+
   const tituloCapacidad = tarjetas.capacidad?.querySelector("h2");
   if (tituloCapacidad) {
     tituloCapacidad.textContent = "Capacidad por Zona, Rack y Nivel (Todas las Ubicaciones)";
@@ -1291,6 +1417,34 @@ function asegurarSubtabsReportes() {
       <th>Carga Actual / Capacidad Máx.</th>
       <th>Disponible y Estado</th>
     `;
+  }
+
+  if (!tarjetas.bitacora) {
+    const cardBit = document.createElement("div");
+    cardBit.className = "card hidden";
+    cardBit.innerHTML = `
+      <h2>4. Bitácora de Auditoría y Trazabilidad de Entregas</h2>
+      <p style="color: var(--muted); font-size: 0.85rem; margin-bottom: 0.75rem;">
+        Historial inmutable generado por trigger con el estado de las órdenes actuales y cada actualización registrada
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th># Evento</th>
+              <th>Orden</th>
+              <th>Operación</th>
+              <th>Transición de Estatus</th>
+              <th>Responsable</th>
+              <th>Fecha y Hora</th>
+            </tr>
+          </thead>
+          <tbody id="rep-bitacora"></tbody>
+        </table>
+      </div>
+    `;
+    parent.appendChild(cardBit);
+    tarjetas.bitacora = cardBit;
   }
 
   let nav = document.getElementById("reportes-subtabs-nav");
@@ -1308,12 +1462,17 @@ function asegurarSubtabsReportes() {
       <button type="button" class="report-subtab-btn" data-report-tab="capacidad">
         3. Capacidad de Racks y Niveles
       </button>
+      <button type="button" class="report-subtab-btn" data-report-tab="bitacora">
+        4. Bitácora de Auditoría
+      </button>
     `;
     parent.insertBefore(nav, primeraTarjeta);
 
     nav.querySelectorAll(".report-subtab-btn").forEach((btn) => {
       btn.addEventListener("click", () => activarSubtabReporte(btn.dataset.reportTab));
     });
+  } else {
+    nav.classList.remove("hidden");
   }
 
   activarSubtabReporte(reporteActivoTab);
@@ -1321,6 +1480,10 @@ function asegurarSubtabsReportes() {
 
 function renderReportes(reportes) {
   asegurarSubtabsReportes();
+
+  if (window.dbClient.isPostgres && !window.dbClient.isAdmin()) {
+    return;
+  }
 
   document.getElementById("rep-stock").innerHTML =
     reportes.stock_por_ubicacion.length === 0
@@ -1376,9 +1539,43 @@ function renderReportes(reportes) {
               </tr>`;
           })
           .join("");
+
+  const tbodyBit = obtenerTbodyBitacora();
+  if (tbodyBit) {
+    const bitLista = reportes.bitacora_auditoria || [];
+    tbodyBit.innerHTML =
+      bitLista.length === 0
+        ? `<tr><td colspan="6">Sin eventos registrados en la bitácora para los filtros seleccionados</td></tr>`
+        : bitLista
+            .map(
+              (b) => `
+              <tr>
+                <td><strong>#${b.id_evento}</strong></td>
+                <td><strong>#${b.id_orden}</strong></td>
+                <td>${b.operacion}</td>
+                <td>${b.transicion}</td>
+                <td>${b.responsable}</td>
+                <td>${new Date(b.fecha_hora).toLocaleString("es-MX")}</td>
+              </tr>`
+            )
+            .join("");
+  }
 }
 
 function aplicarFiltroReportes() {
+  if (window.dbClient.isPostgres && !window.dbClient.isAdmin()) {
+    cacheReportesFiltrados = {
+      stock_por_ubicacion: [],
+      eficiencia_recoleccion: [],
+      ubicaciones_vacias: [],
+      bitacora_auditoria: [],
+    };
+    renderReportes(cacheReportesFiltrados);
+    return;
+  }
+
+  asegurarSubtabsReportes();
+
   const tbStock = asegurarBarraFiltrosTabla("rep-stock", "filtros-rep-stock-toolbar");
   if (tbStock) {
     sincronizarMultiSelect({
@@ -1447,6 +1644,35 @@ function aplicarFiltroReportes() {
     });
   }
 
+  const bitOriginal = cacheReportes.bitacora_auditoria || [];
+  const tbodyBit = obtenerTbodyBitacora();
+  if (tbodyBit && tbodyBit.id) {
+    const tbBit = asegurarBarraFiltrosTabla(tbodyBit.id, "filtros-rep-bitacora-toolbar");
+    if (tbBit) {
+      sincronizarMultiSelect({
+        container: tbBit,
+        key: "rep_bit_orden",
+        etiqueta: "Orden",
+        opciones: bitOriginal.map((b) => `#${b.id_orden}`),
+        onChange: aplicarFiltroReportes,
+      });
+      sincronizarMultiSelect({
+        container: tbBit,
+        key: "rep_bit_op",
+        etiqueta: "Operación",
+        opciones: bitOriginal.map((b) => b.operacion),
+        onChange: aplicarFiltroReportes,
+      });
+      sincronizarMultiSelect({
+        container: tbBit,
+        key: "rep_bit_resp",
+        etiqueta: "Responsable",
+        opciones: bitOriginal.map((b) => b.responsable),
+        onChange: aplicarFiltroReportes,
+      });
+    }
+  }
+
   cacheReportesFiltrados = {
     stock_por_ubicacion: cacheReportes.stock_por_ubicacion.filter(
       (r) =>
@@ -1465,19 +1691,23 @@ function aplicarFiltroReportes() {
         pasaFiltroMultiple("rep_vacias_tipo", u.tipo_almacenaje) &&
         pasaFiltroMultiple("rep_vacias_estado", u.estado_ocupacion || "Vacía")
     ),
+    bitacora_auditoria: bitOriginal.filter(
+      (b) =>
+        pasaFiltroMultiple("rep_bit_orden", `#${b.id_orden}`) &&
+        pasaFiltroMultiple("rep_bit_op", b.operacion) &&
+        pasaFiltroMultiple("rep_bit_resp", b.responsable)
+    ),
   };
 
   renderReportes(cacheReportesFiltrados);
 }
 
-/**
- * Construye un archivo PDF 1.4 binario desde cero sin dependencias externas.
- */
 function generarPDFNativoOffline({ titulo, subtitulo1, subtitulo2, secciones }) {
   const WIN_ANSI_MAP = {
     "€": 0x80, "—": 0x97, "–": 0x96, "¡": 0xa1, "°": 0xb0, "·": 0xb7, "¿": 0xbf,
     "Á": 0xc1, "É": 0xc9, "Í": 0xcd, "Ñ": 0xd1, "Ó": 0xd3, "×": 0xd7, "Ú": 0xda, "Ü": 0xdc,
     "á": 0xe1, "é": 0xe9, "í": 0xed, "ñ": 0xf1, "ó": 0xf3, "ú": 0xfa, "ü": 0xfc,
+    "→": 0x2d,
   };
 
   function encodeWinAnsi(str) {
@@ -1716,7 +1946,7 @@ async function descargarReportesPDF() {
               ])
             : [["—", "—", "0 / 0"]],
       };
-    } else {
+    } else if (reporteActivoTab === "capacidad") {
       sufijoArchivo = "Capacidad_Racks_Niveles";
       const datos = cacheReportesFiltrados.ubicaciones_vacias;
       seccionUnica = {
@@ -1738,6 +1968,25 @@ async function descargarReportesPDF() {
                 ];
               })
             : [["—", "Sin ubicaciones para los filtros activos", "—", "—"]],
+      };
+    } else {
+      sufijoArchivo = "Bitacora_Auditoria";
+      const datos = cacheReportesFiltrados.bitacora_auditoria || [];
+      seccionUnica = {
+        titulo: "Reporte 4: Bitácora de Auditoría y Trazabilidad",
+        headers: ["Evento", "Orden", "Operación", "Transición", "Responsable", "Fecha/Hora"],
+        ratios: [0.09, 0.09, 0.18, 0.24, 0.22, 0.18],
+        filas:
+          datos.length > 0
+            ? datos.map((b) => [
+                `#${b.id_evento}`,
+                `#${b.id_orden}`,
+                b.operacion,
+                b.transicion,
+                b.responsable,
+                new Date(b.fecha_hora).toLocaleString("es-MX"),
+              ])
+            : [["—", "—", "Sin eventos", "—", "—", "—"]],
       };
     }
 
@@ -1768,8 +2017,24 @@ async function descargarReportesPDF() {
 // 10. Sincronización General de Datos y Acciones Globales de Órdenes
 // ============================================================================
 
+function restaurarSeleccionSelect(selectId, valorGuardado) {
+  const el = document.getElementById(selectId);
+  if (!el || !valorGuardado) return;
+  const existe = Array.from(el.options).some((opt) => opt.value === String(valorGuardado));
+  if (existe) {
+    el.value = String(valorGuardado);
+  }
+}
+
 async function cargarTodo() {
   try {
+    // Captura la selección vigente antes de repoblar las opciones
+    const prevMovTipo = document.getElementById("mov-tipo")?.value || ultimaSeleccionFormularios.movTipo;
+    const prevMovSku = document.getElementById("mov-sku")?.value || ultimaSeleccionFormularios.movSku;
+    const prevMovUbicacion = document.getElementById("mov-ubicacion")?.value || ultimaSeleccionFormularios.movUbicacion;
+    const prevOrdSku = document.getElementById("ord-sku")?.value || ultimaSeleccionFormularios.ordSku;
+    const prevOrdEmpleado = document.getElementById("ord-empleado")?.value || ultimaSeleccionFormularios.ordEmpleado;
+
     const [catalogos, productos, inventario, ordenes, reportes] = await Promise.all([
       window.dbClient.getCatalogos(),
       window.dbClient.getProductos(),
@@ -1782,7 +2047,10 @@ async function cargarTodo() {
     cacheProductos = productos;
     cacheOrdenes = ordenes;
     cacheEmpleados = catalogos.empleados;
-    cacheReportes = reportes;
+    cacheReportes = {
+      ...reportes,
+      bitacora_auditoria: reportes.bitacora_auditoria || [],
+    };
 
     const skuOptions = productos.map((p) => `<option value="${p.sku}">${p.sku} — ${p.nombre}</option>`).join("");
     document.getElementById("mov-sku").innerHTML = skuOptions;
@@ -1812,6 +2080,15 @@ async function cargarTodo() {
         .join("");
     }
 
+    // Restaura la última selección operativa para no perder el contexto tras ejecutar una acción
+    restaurarSeleccionSelect("mov-tipo", prevMovTipo);
+    restaurarSeleccionSelect("mov-sku", prevMovSku);
+    restaurarSeleccionSelect("mov-ubicacion", prevMovUbicacion);
+    restaurarSeleccionSelect("ord-sku", prevOrdSku);
+    if (!selectEmpleado.disabled) {
+      restaurarSeleccionSelect("ord-empleado", prevOrdEmpleado);
+    }
+
     sincronizarSelectBuscable("mov-sku", "Escribe SKU o nombre de producto...");
     sincronizarSelectBuscable("mov-ubicacion", "Escribe zona, pasillo o rack...");
     sincronizarSelectBuscable("ord-sku", "Escribe SKU o nombre de producto...");
@@ -1820,6 +2097,7 @@ async function cargarTodo() {
     const maxOrden = ordenes.reduce((max, o) => Math.max(max, Number(o.id_orden)), 5000);
     document.getElementById("ord-id").value = maxOrden + 1;
 
+    actualizarIndicadoresStockDisponible();
     aplicarFiltroInventario();
     aplicarFiltroProductos();
     aplicarFiltroOrdenes();
@@ -1879,6 +2157,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   configurarCierreMenusDesplegables();
   setupTabs();
   setupPasswordToggles();
+  reubicarBadgeStockAInventario();
   await window.dbClient.init();
   await evaluarEstadoAcceso();
 
@@ -1886,6 +2165,28 @@ document.addEventListener("DOMContentLoaded", async () => {
     window.dbClient.logout();
     showAlert("Sesión cerrada correctamente.");
     await evaluarEstadoAcceso();
+  });
+
+  document.getElementById("mov-tipo")?.addEventListener("change", (e) => {
+    ultimaSeleccionFormularios.movTipo = e.target.value;
+  });
+
+  document.getElementById("mov-sku")?.addEventListener("change", (e) => {
+    ultimaSeleccionFormularios.movSku = e.target.value;
+    actualizarIndicadoresStockDisponible();
+  });
+
+  document.getElementById("mov-ubicacion")?.addEventListener("change", (e) => {
+    ultimaSeleccionFormularios.movUbicacion = e.target.value;
+    actualizarIndicadoresStockDisponible();
+  });
+
+  document.getElementById("ord-sku")?.addEventListener("change", (e) => {
+    ultimaSeleccionFormularios.ordSku = e.target.value;
+  });
+
+  document.getElementById("ord-empleado")?.addEventListener("change", (e) => {
+    ultimaSeleccionFormularios.ordEmpleado = e.target.value;
   });
 
   document.getElementById("prod-subtipo").addEventListener("change", (e) => {
@@ -1898,9 +2199,16 @@ document.addEventListener("DOMContentLoaded", async () => {
     e.preventDefault();
     try {
       const tipo = document.getElementById("mov-tipo").value;
+      const sku = document.getElementById("mov-sku").value;
+      const idUbicacion = Number(document.getElementById("mov-ubicacion").value);
+
+      ultimaSeleccionFormularios.movTipo = tipo;
+      ultimaSeleccionFormularios.movSku = sku;
+      ultimaSeleccionFormularios.movUbicacion = String(idUbicacion);
+
       const res = await window.dbClient.registrarMovimiento(tipo, {
-        sku: document.getElementById("mov-sku").value,
-        id_ubicacion: Number(document.getElementById("mov-ubicacion").value),
+        sku,
+        id_ubicacion: idUbicacion,
         cantidad: Number(document.getElementById("mov-cantidad").value),
       });
       showAlert(res?.message || `Movimiento de ${tipo} registrado.`);
@@ -1948,11 +2256,15 @@ document.addEventListener("DOMContentLoaded", async () => {
         window.dbClient.isPostgres && window.dbClient.idEmpleado !== null
           ? Number(window.dbClient.idEmpleado)
           : Number(document.getElementById("ord-empleado").value);
+      const sku = document.getElementById("ord-sku").value;
+
+      ultimaSeleccionFormularios.ordSku = sku;
+      ultimaSeleccionFormularios.ordEmpleado = String(idEmp);
 
       const res = await window.dbClient.crearOrden({
         id_orden: Number(document.getElementById("ord-id").value),
         id_empleado: idEmp,
-        sku: document.getElementById("ord-sku").value,
+        sku,
         cantidad_pedida: Number(document.getElementById("ord-cantidad").value),
       });
       showAlert(res?.message || "Orden de salida asignada correctamente.");

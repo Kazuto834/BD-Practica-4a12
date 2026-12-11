@@ -94,20 +94,66 @@ window.MOCK_DB = {
     { id_orden: 5001, fecha_emision: "2026-11-18T09:30:00", estatus: "Completada", id_empleado: 101, empleado: "Carlos Mendoza", turno: "Matutino", resumen_productos: "SKU-1001 (x4), SKU-2001 (x6)" },
     { id_orden: 5002, fecha_emision: "2026-11-19T11:15:00", estatus: "En Proceso", id_empleado: 102, empleado: "Laura Gómez", turno: "Vespertino", resumen_productos: "SKU-4001 (x2)" }
   ],
-  reportes: {
-    stock_por_ubicacion: [
-      { zona: "Z-A", pasillo: "P1", rack: "R01", nivel: "N1", sku: "SKU-1001", nombre: "Juego de Balatas Cerámicas Delanteras", cantidad: 45, peso_total_kg: 108.00, capacidad_peso_kg: 500 },
-      { zona: "Z-A", pasillo: "P1", rack: "R01", nivel: "N1", sku: "SKU-1002", nombre: "Disco de Freno Ventilado 300mm", cantidad: 20, peso_total_kg: 156.00, capacidad_peso_kg: 500 },
-      { zona: "Z-A", pasillo: "P1", rack: "R01", nivel: "N2", sku: "SKU-4001", nombre: "Sensor de Oxígeno Universal", cantidad: 30, peso_total_kg: 10.50, capacidad_peso_kg: 250 },
-      { zona: "Z-B", pasillo: "P2", rack: "R04", nivel: "N1", sku: "SKU-2001", nombre: "Aceite Sintético 5W-30 Garrafa 5L", cantidad: 60, peso_total_kg: 276.00, capacidad_peso_kg: 400 }
-    ],
-    eficiencia_recoleccion: [
-      { id_empleado: 101, nombre: "Carlos Mendoza", turno: "Matutino", ordenes_completadas: 1, ordenes_asignadas: 1 },
-      { id_empleado: 102, nombre: "Laura Gómez", turno: "Vespertino", ordenes_completadas: 0, ordenes_asignadas: 1 },
-      { id_empleado: 103, nombre: "Roberto Sánchez", turno: "Matutino", ordenes_completadas: 0, ordenes_asignadas: 0 }
-    ],
-    ubicaciones_vacias: [
-      { id_ubicacion: 4, zona: "Z-C", pasillo: "P3", rack: "R02", nivel: "N1", capacidad_peso_kg: 300, tipo_almacenaje: "Seco" }
-    ]
-  }
+  auditoria_ordenes: [
+    {
+      id_auditoria: 1,
+      id_orden: 5001,
+      operacion: "INSERT",
+      estatus_anterior: null,
+      estatus_nuevo: "Pendiente",
+      usuario: "Carlos Mendoza (Matutino)",
+      fecha_evento: "2026-11-18T09:30:00",
+      empleado_asignado: "Carlos Mendoza",
+      turno_asignado: "Matutino",
+      detalle_orden: "SKU-1001 (x4), SKU-2001 (x6)"
+    },
+    {
+      id_auditoria: 2,
+      id_orden: 5001,
+      operacion: "UPDATE",
+      estatus_anterior: "Pendiente",
+      estatus_nuevo: "En Proceso",
+      usuario: "Carlos Mendoza (Matutino)",
+      fecha_evento: "2026-11-18T09:42:00",
+      empleado_asignado: "Carlos Mendoza",
+      turno_asignado: "Matutino",
+      detalle_orden: "SKU-1001 (x4), SKU-2001 (x6)"
+    },
+    {
+      id_auditoria: 3,
+      id_orden: 5001,
+      operacion: "UPDATE",
+      estatus_anterior: "En Proceso",
+      estatus_nuevo: "Completada",
+      usuario: "Carlos Mendoza (Matutino)",
+      fecha_evento: "2026-11-18T10:15:00",
+      empleado_asignado: "Carlos Mendoza",
+      turno_asignado: "Matutino",
+      detalle_orden: "SKU-1001 (x4), SKU-2001 (x6)"
+    },
+    {
+      id_auditoria: 4,
+      id_orden: 5002,
+      operacion: "INSERT",
+      estatus_anterior: null,
+      estatus_nuevo: "Pendiente",
+      usuario: "Laura Gómez (Vespertino)",
+      fecha_evento: "2026-11-19T11:15:00",
+      empleado_asignado: "Laura Gómez",
+      turno_asignado: "Vespertino",
+      detalle_orden: "SKU-4001 (x2)"
+    },
+    {
+      id_auditoria: 5,
+      id_orden: 5002,
+      operacion: "UPDATE",
+      estatus_anterior: "Pendiente",
+      estatus_nuevo: "En Proceso",
+      usuario: "Laura Gómez (Vespertino)",
+      fecha_evento: "2026-11-19T11:28:00",
+      empleado_asignado: "Laura Gómez",
+      turno_asignado: "Vespertino",
+      detalle_orden: "SKU-4001 (x2)"
+    }
+  ]
 };
