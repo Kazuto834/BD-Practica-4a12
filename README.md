@@ -39,7 +39,7 @@
   * Reuniones (interna, externa, autorreunión y de 3 o más tablas) (4 consultas): [05-reuniones.sql](practica9-12/consultas/05-reuniones.sql)
 * **Ejercicio 3.2: Preguntas 21 a 40 de `universidad_avanzada`:** *(Pendiente de enlace por el integrante asignado)*
 * **Ejercicio 3.3: Rendimiento e índices (`EXPLAIN ANALYZE`):** *(Pendiente de enlace por el integrante asignado)*
-* **Ejercicio 3.4: Consultas analíticas sobre el almacén asignado:** *(Pendiente de enlace por el integrante asignado)*
+* **Ejercicio 3.4: Consultas analíticas sobre el almacén asignado:** [consultas-almacen.sql](practica9-12/consultas/consultas-almacen.sql)
 
 #### Parte 4. Disparadores y procedimientos almacenados
 * *(Pendiente de enlace a [disparadores.md](practica9-12/disparadores.md) y [procedimientos.md](practica9-12/procedimientos.md) por el integrante asignado)*
