@@ -31,22 +31,29 @@
 * *(Enlace a scripts de reconstrucción desde cero, vistas, portabilidad en [portabilidad.md](practica9-12/portabilidad.md) y edición en lote)*
 
 #### Parte 3. Consultas en SQL
-* **Ejercicio 3.1: Consultas sobre el proyecto propio (Bloque A — Consultas 1 a 14):** Preguntas del dominio, sentencias ejecutables, resultados y verificación en [consultas.md](practica9-12/consultas.md)
+* **Ejercicio 3.1: Consultas sobre el proyecto propio (Bloque A y Bloque B):** Preguntas del dominio, sentencias ejecutables, resultados y verificación en [consultas.md](practica9-12/consultas.md)
   * Proyección, duplicados y orden (2 consultas): [01-proyeccion.sql](practica9-12/consultas/01-proyeccion.sql)
   * Condiciones (`LIKE`, `BETWEEN`, `IN`, manejo de `NULL`) (3 consultas): [02-condiciones.sql](practica9-12/consultas/02-condiciones.sql)
   * Funciones agregadas (`COUNT`, `SUM`, `AVG`, `MIN`, `MAX` y comportamiento ante nulos) (2 consultas): [03-agregadas.sql](practica9-12/consultas/03-agregadas.sql)
   * Agrupación (`GROUP BY` y `HAVING` vs. `WHERE`) (3 consultas): [04-agrupacion.sql](practica9-12/consultas/04-agrupacion.sql)
   * Reuniones (interna, externa, autorreunión y de 3 o más tablas) (4 consultas): [05-reuniones.sql](practica9-12/consultas/05-reuniones.sql)
-* **Ejercicio 3.2: Preguntas 21 a 40 de `universidad_avanzada`:** *(Pendiente de enlace por el integrante asignado)*
-* **Ejercicio 3.3: Rendimiento e índices (`EXPLAIN ANALYZE`):** *(Pendiente de enlace por el integrante asignado)*
+  * Operaciones de conjuntos (`UNION`, `INTERSECT`) (2 consultas): [06-conjuntos.sql](practica9-12/consultas/06-conjuntos.sql)
+  * Subconsultas en `WHERE` (`>`, `IN`, `ALL`) (3 consultas): [07-subconsultas-where.sql](practica9-12/consultas/07-subconsultas-where.sql)
+  * Subconsultas en `FROM` (tablas derivadas) (2 consultas): [08-subconsultas-from.sql](practica9-12/consultas/08-subconsultas-from.sql)
+  * Subconsultas correlacionadas (`EXISTS`, `NOT EXISTS`, división universal) (3 consultas): [09-correlacionadas.sql](practica9-12/consultas/09-correlacionadas.sql)
+  * Consultas analíticas (`WITH` CTE y funciones de ventana) (3 consultas): [10-analiticas.sql](practica9-12/consultas/10-analiticas.sql)
+* **Ejercicio 3.2: Preguntas 21 a 40 de `universidad_avanzada`:** Sentencias en [cuestionario-21-40.sql](practica9-12/cuestionario-21-40.sql) y resultados verificados en [cuestionario-21-40.md](practica9-12/cuestionario-21-40.md)
+* **Ejercicio 3.3: Rendimiento e índices (`EXPLAIN ANALYZE`):** [rendimiento.md](practica9-12/consultas/rendimiento.md)
 * **Ejercicio 3.4: Consultas analíticas sobre el almacén asignado:** [consultas-almacen.sql](practica9-12/consultas/consultas-almacen.sql)
 
 #### Parte 4. Disparadores y procedimientos almacenados
-* *(Pendiente de enlace a [disparadores.md](practica9-12/disparadores.md) y [procedimientos.md](practica9-12/procedimientos.md) por el integrante asignado)*
+* **Ejercicio 4.1: El dato derivado de la Práctica 5.1 (`grupos.inscritos` en `universidad_avanzada`):** Documentación en [ejercicio-4-1-universidad.md](practica9-12/ejercicio-4-1-universidad.md), migración en [006-triggers-universidad.sql](practica9-12/migraciones/006-triggers-universidad.sql) y pruebas en [prueba-triggers-universidad.sql](practica9-12/pruebas/prueba-triggers-universidad.sql)
+* **Ejercicio 4.2: Disparadores del proyecto propio ("El Pistón"):** Documentación en [disparadores.md](practica9-12/disparadores.md), migración en [007-triggers-piston.sql](practica9-12/migraciones/007-triggers-piston.sql) y pruebas en [prueba-triggers-piston.sql](practica9-12/pruebas/prueba-triggers-piston.sql)
+* *(Pendiente de enlace a [procedimientos.md](practica9-12/procedimientos.md) por el integrante asignado)*
 
 #### Trabajo individual por integrante (Cálculo/Álgebra relacional, subconsultas correlacionadas y explicación de disparadores)
 * Diego Islas Ramirez (3 consultas propias con subconsultas correlacionadas y cálculo/álgebra relacional + explicación de disparador): [diego-islas.md](practica9-12/integrantes/diego-islas.md)
-* Mario Garcia Castillo: [mario-garcia.md](practica9-12/integrantes/mario-garcia.md)
+* Mario Garcia Castillo (3 consultas propias con cálculo/álgebra relacional + explicación de `trg_validar_stock_detalle_orden`): [mario-garcia.md](practica9-12/integrantes/mario-garcia.md)
 * Danaet Montserrath González Martínez:  [danaet-gonzalez.md](practica9-12/integrantes/danaet-gonzalez.md)
 
 
