@@ -1,5 +1,3 @@
-# Prácticas 4 y 5: "Implementación de una base de datos relacional y asignación de permisos empleando DDL", "Restricciones de dominio", "Edición de valores de una base de datos relacional empleando DML" e "Integridad referencial"
-
 ## Datos del Equipo
 * **Carrera:** Ingeniería en Sistemas Computacionales
 * **Plan de Estudios:** 2020
@@ -19,10 +17,90 @@
   * Repositorio / Fork: [`Fork-PublicMunicipalWorks_IJCOPI`](https://github.com/Kazuto834/Fork-PublicMunicipalWorks_IJCOPI)
 
 ---
-
 ## Índice General de Entregables
 
-### Parte 1. Práctica 4: DDL, Restricciones de Dominio, Carga Masiva y Seguridad
+### Prácticas 9, 10, 11 y 12: "Cálculo relacional", "Desarrollo de consultas simples empleando SQL", "Desarrollo de subconsultas empleando SQL" y "Creación de disparadores y procedimientos almacenados"
+
+#### Parte 1. Cálculo relacional
+* **Ejercicio 1.1: Consultas en cálculo de tuplas:** Cinco consultas en Cálculo Relacional de Tuplas (TRC) probadas en RelaX (con uso de `EXISTS` y cuantificación universal mediante doble `NOT EXISTS`), capturas de evidencia y equivalentes en PostgreSQL 16 en [calculo.md](practica9-12/calculo.md)
+  * Evidencias de ejecución en RelaX (TRC): [practica9-12/evidencias/](practica9-12/evidencias/)
+* **Ejercicio 1.2: Cálculo de dominios:** Expresión en Cálculo Relacional de Dominios (DRC) y comparación de variables y legibilidad frente al cálculo de tuplas en [calculo.md](practica9-12/calculo.md)
+* **Ejercicio 1.3: Una pregunta en tres lenguajes:** Consulta de división expresada en Álgebra Relacional, Cálculo Relacional de Tuplas y SQL, con análisis procedural vs. declarativo en [calculo.md](practica9-12/calculo.md)
+
+#### Parte 2. Crear y editar la base
+* *(Enlace a scripts de reconstrucción desde cero, vistas, portabilidad en [portabilidad.md](practica9-12/portabilidad.md) y edición en lote)*
+
+#### Parte 3. Consultas en SQL
+* **Ejercicio 3.1: Consultas sobre el proyecto propio (Bloque A y Bloque B):** Preguntas del dominio, sentencias ejecutables, resultados y verificación en [consultas.md](practica9-12/consultas.md)
+  * Proyección, duplicados y orden (2 consultas): [01-proyeccion.sql](practica9-12/consultas/01-proyeccion.sql)
+  * Condiciones (`LIKE`, `BETWEEN`, `IN`, manejo de `NULL`) (3 consultas): [02-condiciones.sql](practica9-12/consultas/02-condiciones.sql)
+  * Funciones agregadas (`COUNT`, `SUM`, `AVG`, `MIN`, `MAX` y comportamiento ante nulos) (2 consultas): [03-agregadas.sql](practica9-12/consultas/03-agregadas.sql)
+  * Agrupación (`GROUP BY` y `HAVING` vs. `WHERE`) (3 consultas): [04-agrupacion.sql](practica9-12/consultas/04-agrupacion.sql)
+  * Reuniones (interna, externa, autorreunión y de 3 o más tablas) (4 consultas): [05-reuniones.sql](practica9-12/consultas/05-reuniones.sql)
+  * Operaciones de conjuntos (`UNION`, `INTERSECT`) (2 consultas): [06-conjuntos.sql](practica9-12/consultas/06-conjuntos.sql)
+  * Subconsultas en `WHERE` (`>`, `IN`, `ALL`) (3 consultas): [07-subconsultas-where.sql](practica9-12/consultas/07-subconsultas-where.sql)
+  * Subconsultas en `FROM` (tablas derivadas) (2 consultas): [08-subconsultas-from.sql](practica9-12/consultas/08-subconsultas-from.sql)
+  * Subconsultas correlacionadas (`EXISTS`, `NOT EXISTS`, división universal) (3 consultas): [09-correlacionadas.sql](practica9-12/consultas/09-correlacionadas.sql)
+  * Consultas analíticas (`WITH` CTE y funciones de ventana) (3 consultas): [10-analiticas.sql](practica9-12/consultas/10-analiticas.sql)
+* **Ejercicio 3.2: Preguntas 21 a 40 de `universidad_avanzada`:** Sentencias en [cuestionario-21-40.sql](practica9-12/cuestionario-21-40.sql) y resultados verificados en [cuestionario-21-40.md](practica9-12/cuestionario-21-40.md)
+* **Ejercicio 3.3: Rendimiento e índices (`EXPLAIN ANALYZE`):** [rendimiento.md](practica9-12/consultas/rendimiento.md)
+* **Ejercicio 3.4: Consultas analíticas sobre el almacén asignado:** [consultas-almacen.sql](practica9-12/consultas/consultas-almacen.sql)
+
+#### Parte 4. Disparadores y procedimientos almacenados
+* **Ejercicio 4.1: El dato derivado de la Práctica 5.1 (`grupos.inscritos` en `universidad_avanzada`):** Documentación en [ejercicio-4-1-universidad.md](practica9-12/ejercicio-4-1-universidad.md), migración en [006-triggers-universidad.sql](practica9-12/migraciones/006-triggers-universidad.sql) y pruebas en [prueba-triggers-universidad.sql](practica9-12/pruebas/prueba-triggers-universidad.sql)
+* **Ejercicio 4.2: Disparadores del proyecto propio ("El Pistón"):** Documentación en [disparadores.md](practica9-12/disparadores.md), migración en [007-triggers-piston.sql](practica9-12/migraciones/007-triggers-piston.sql) y pruebas en [prueba-triggers-piston.sql](practica9-12/pruebas/prueba-triggers-piston.sql)
+* **Ejercicio 4.3: Procedimientos almacenados con validación y pruebas:** Definición en PL/pgSQL, validación de datos, pruebas de ejecución y portabilidad en [procedimientos.md](practica9-12/procedimientos.md)
+* **Ejercicio 4.4: Permisos `EXECUTE` y actualización de matriz de P4:** Revocación de escritura directa, `SECURITY DEFINER`, concesión de `EXECUTE` y matriz actualizada en [permisos-execute.md](practica9-12/permisos-execute.md) y en [permisos.md](practica4/permisos.md)
+
+#### Parte 5. Contenedor final
+* **Contenedor final, orquestación y CI/CD:** Script de ejecución, `compose.yaml` y flujo de GitHub Actions en [contenedor-final.md](practica9-12/contenedor-final.md)
+  
+
+#### Trabajo individual por integrante (Cálculo/Álgebra relacional, subconsultas correlacionadas y explicación de disparadores)
+* Diego Islas Ramirez (3 consultas propias con subconsultas correlacionadas y cálculo/álgebra relacional + explicación de disparador): [diego-islas.md](practica9-12/integrantes/diego-islas.md)
+* Mario Garcia Castillo (3 consultas propias con cálculo/álgebra relacional + explicación de `trg_validar_stock_detalle_orden`): [mario-garcia.md](practica9-12/integrantes/mario-garcia.md)
+* Danaet Montserrath González Martínez (3 consultas propias con cálculo/álgebra relacional + explicación de `trg_validar_stock_despacho`):  [danaet-gonzalez.md](practica9-12/integrantes/danaet-gonzalez.md)
+
+
+---
+### Prácticas 6, 7 y 8: "Normalización de bases de datos", "Dependencias funcionales" y "Álgebra relacional"
+
+### Parte 1
+  * **Ejercicio 1.1: Pautas de diseño:** Revisión de semántica por tabla contra las cuatro pautas informales en [normalizacion.md](practica6-8/normalizacion.md)
+  * **Ejercicio 1.2: Las dependencias funcionales:** Conjunto $F$ justificado por reglas de negocio, cálculo paso a paso de cierres de atributos, conjunto mínimo e intercambio en [normalizacion.md](practica6-8/normalizacion.md)
+  * **Ejercicio 1.3: Las formas normales (1FN – BCNF) y migraciones:** Análisis de formas normales, pruebas de reunión sin pérdida y preservación de dependencias en [normalizacion.md](practica6-8/normalizacion.md)
+    * Script de tabla desnormalizada de prueba: [003-tabla-desnormalizada.sql](practica6-8/migraciones/003-tabla-desnormalizada.sql)
+    * Script de migración y normalización a 3FN: [004-normalizacion-3fn.sql](practica6-8/migraciones/004-normalizacion-3fn.sql)
+    * Script de pruebas de normalización e integridad: [005-pruebas-normalizacion.sql](practica6-8/migraciones/005-pruebas-normalizacion.sql)
+
+### Parte 2.
+* **Ejercicio 2.1. Sus datos en RelaX**
+  * *(Escriba sobre su proyecto propio consultas que cubran todos los operadores:[01-bloque-a.sql](practica6-8/consultas/01-bloque-a.sql))*
+* **Ejercicio 2.3. El álgebra del proyecto asignado**
+  * *(Tome tres de las consultas que el sistema asignado [algebra.md](practica6-8/algebra.md))*
+
+### Parte 3
+* **Ejercicio 3.1: Normalización y dependencias funcionales:** Diseño relacional, pautas de diseño, dependencias funcionales y normalización del proyecto propio en [normalizacion.md](practica6-8/normalizacion.md)
+* **Ejercicio 3.2: Álgebra relacional y consultas SQL:** Expresiones en álgebra relacional, equivalencia SQL y bloques ejecutables en [algebra.md](practica6-8/algebra.md)
+  * Bloque A de consultas: [bloque_a.sql](practica6-8/consultas/bloque_a.sql)
+  * Bloque B de consultas: [bloque_b.sql](practica6-8/consultas/bloque_b.sql)
+  * Scripts de consulta en `consultas/`: [practica6-8/consultas/](practica6-8/consultas/)
+* **Ejercicio 3.3: Migraciones y exportación RelaX:** Scripts de migración y exportación automatizada desde el contenedor
+  * Carpeta de migraciones (`003`–`005`): [practica6-8/migraciones/](practica6-8/migraciones/)
+  * Generador RelaX (`relax.py`): [relax.py](practica6-8/relax/relax.py)
+  * Salida RelaX en texto: [grupo_relax.txt](practica6-8/relax/grupo_relax.txt)
+  * Salida RelaX en JSON: [grupo_relax.json](practica6-8/relax/grupo_relax.json)
+* **Ejercicio 3.4: Almacén de datos y formas normales:** Análisis de normalización y estructura del proyecto asignado / almacén en [almacen-y-formas-normales.md](practica6-8/almacen-y-formas-normales.md)
+
+* **Trabajo individual por integrante (Álgebra relacional y descomposiciones):**
+  * Mario Garcia Castillo (3 consultas propias en álgebra relacional + explicación de descomposición): [mario-garcia.md](practica6-8/integrantes/mario-garcia.md)
+  * Diego Islas Ramirez (3 consultas propias en álgebra relacional + explicación de descomposición): [diego-islas.md](practica6-8/integrantes/diego-islas.md)
+  * Montserrath Danaet González Martínez (3 consultas propias en álgebra relacional + explicación de descomposición): [danaet-gonzalez.md](practica6-8/integrantes/danaet-gonzalez.md)
+
+---
+
+### Prácticas 4 y 5: "Implementación de una base de datos relacional y asignación de permisos empleando DDL", "Restricciones de dominio", "Edición de valores de una base de datos relacional empleando DML" e "Integridad referencial"
+#### Parte 1. Práctica 4: DDL, Restricciones de Dominio, Carga Masiva y Seguridad
 * **Ejercicio 1.1: Tipos de dato y dominios**
   * Documento analítico: [dominios.md](practica4/dominios.md)
   * Script de migración DDL: [001-dominios.sql](practica4/migraciones/001-dominios.sql)
@@ -49,9 +127,7 @@
   * Script de verificación y carga: [scripts-carga-asignado.sql](practica4/proyecto-asignado/scripts-carga-asignado.sql)
   * Script de pruebas de restricciones propuestas: [pruebas-dominio-asignado.sql](practica4/proyecto-asignado/pruebas-dominio-asignado.sql)
 
----
-
-### Parte 2. Práctica 5: Claves Foráneas, Acciones Referenciales, Transacciones y DML
+#### Parte 2. Práctica 5: Claves Foráneas, Acciones Referenciales, Transacciones y DML
 * **Ejercicio 2.1: Las claves foráneas del proyecto propio**
   * Matriz exhaustiva de claves foráneas y cardinalidad: [referencias.md](practica5/referencias.md)
 * **Ejercicio 2.2: Acciones referenciales (CASCADE, RESTRICT, SET NULL)**
@@ -91,6 +167,8 @@ El sistema web de gestión logística del Centro de Distribución **"El Pistón"
   * Datos semilla iniciales: [`entorno/db/init/02-datos-semilla.sql`](entorno/db/init/02-datos-semilla.sql)
   * Pruebas manuales de restricciones: [`entorno/db/pruebas/prueba-de-restricciones.sql`](entorno/db/pruebas/prueba-de-restricciones.sql)
 
+---
+
 ### Ejecución Local Conectada a PostgreSQL (Docker Desktop)
 
 1. **Construir y levantar los contenedores:**
@@ -125,7 +203,9 @@ El sistema web de gestión logística del Centro de Distribución **"El Pistón"
    2. Cambie únicamente el puerto externo (el número a la izquierda de los dos puntos) por otro disponible en su equipo, por ejemplo de `"5433:5432"` a `"5434:5432"` (conserve intacto el `5432` interno y la variable `DATABASE_URL` de la API).
    3. Aplique el cambio ejecutando `docker compose up -d` dentro de [`entorno/`](entorno/) e ingrese ese mismo puerto nuevo (`5434`) en **pgAdmin 4**.
 
+---
+
 ### Ejecución en Modo Estático (GitHub Pages)
 
-* **Aplicación desplegada en vivo (Modo Estático):** [https://kazuto834.github.io/BD-Practica-4y5/](https://kazuto834.github.io/BD-Practica-4y5/)
+* **Aplicación desplegada en vivo (Modo Estático):** [https://kazuto834.github.io/BD-Practica-4a12/](https://kazuto834.github.io/BD-Practica-4a12/)
 * **Comportamiento:** Esta versión corresponde a la aplicación web ejecutándose de forma 100 % estática en **GitHub Pages** (sin conexión activa a PostgreSQL ni peticiones a servidores externos). [`db-client.js`](app-almacen/js/db-client.js) carga automáticamente los datos iniciales desde [`mock-data.js`](app-almacen/js/mock-data.js) y conserva las altas, movimientos de inventario, órdenes y reportes PDF en la memoria temporal de la pestaña (`sessionStorage`) hasta que esta se cierre.

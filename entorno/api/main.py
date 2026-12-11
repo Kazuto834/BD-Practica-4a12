@@ -2,12 +2,12 @@
 # main.py
 # API REST en FastAPI para Almacenes El Pistón
 # Gestiona autenticación con tokens HMAC, administración de personal,
-# inventario físico, catálogo supertipo/subtipos, órdenes de salida y reportes.
+# inventario físico, catálogo supertipo/subtipos, órdenes de salida,
+# bitácora de auditoría inmutable y reportes gerenciales.
 # ============================================================================
 
 import os
 import sys
-import csv
 import hmac
 import time
 import base64
@@ -59,7 +59,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Orden respetando integridad referencial (entidades fuertes -> dependientes)
+# Orden respetando integridad referencial y existencias antes de órdenes históricas
 TABLAS_CSV = [
     ("CATEGORIA", "categorias.csv", ["ID_Categoria", "Nombre", "Nivel_Prioridad"], ["ID_Categoria"]),
     ("EMPLEADO", "empleados.csv", ["ID_Empleado", "Nombre", "Turno", "Certificacion_Montacargas"], ["ID_Empleado"]),
@@ -67,13 +67,36 @@ TABLAS_CSV = [
     ("PRODUCTO", "productos.csv", ["SKU", "Nombre", "Largo_cm", "Ancho_cm", "Alto_cm", "Peso_Kg", "ID_Categoria"], ["SKU"]),
     ("PIEZA_SOLIDA", "piezas_solidas.csv", ["SKU", "Material_Fabricacion", "Fragil"], ["SKU"]),
     ("FLUIDO_QUIMICO", "fluidos_quimicos.csv", ["SKU", "Volumen_Mililitros", "Nivel_Inflamabilidad", "Requiere_Refrigeracion"], ["SKU"]),
+    ("INVENTARIO_FISICO", "inventario_fisico.csv", ["SKU", "ID_Ubicacion", "ID_Inventario", "Cantidad", "Fecha_Ingreso"], ["SKU", "ID_Inventario"]),
     ("ORDEN_SALIDA", "ordenes_salida.csv", ["ID_Orden", "Fecha_Emision", "Estatus", "ID_Empleado"], ["ID_Orden"]),
     ("DETALLE_ORDEN", "detalle_ordenes.csv", ["ID_Orden", "Numero_Linea", "SKU", "Cantidad_Pedida"], ["ID_Orden", "Numero_Linea"]),
-    ("INVENTARIO_FISICO", "inventario_fisico.csv", ["SKU", "ID_Ubicacion", "ID_Inventario", "Cantidad", "Fecha_Ingreso"], ["SKU", "ID_Inventario"]),
 ]
 
-# Respaldo SQL de los triggers en caso de que el archivo 03-triggers.sql no esté montado
+# Respaldo SQL de los triggers y bitácora de auditoría inmutable (solo inserción)
 SQL_TRIGGERS_FALLBACK = """
+CREATE TABLE IF NOT EXISTS BITACORA_ORDENES (
+    ID_Evento SERIAL PRIMARY KEY,
+    ID_Orden INT NOT NULL,
+    Operacion VARCHAR(30) NOT NULL,
+    Estatus_Anterior VARCHAR(30),
+    Estatus_Nuevo VARCHAR(30) NOT NULL,
+    ID_Empleado INT,
+    Fecha_Hora TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE OR REPLACE FUNCTION fn_proteger_bitacora_inmutable()
+RETURNS TRIGGER AS $func$
+BEGIN
+    RAISE EXCEPTION 'La bitácora de auditoría es de solo lectura histórica: no se permite modificar ni eliminar registros anteriores.';
+END;
+$func$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS trg_proteger_bitacora_inmutable ON BITACORA_ORDENES;
+CREATE TRIGGER trg_proteger_bitacora_inmutable
+BEFORE UPDATE OR DELETE ON BITACORA_ORDENES
+FOR EACH ROW
+EXECUTE FUNCTION fn_proteger_bitacora_inmutable();
+
 CREATE OR REPLACE FUNCTION fn_validar_capacidad_ubicacion()
 RETURNS TRIGGER AS $func$
 DECLARE
@@ -152,6 +175,14 @@ BEGIN
     IF TG_OP = 'INSERT' THEN
         IF NEW.estatus IS NULL OR TRIM(NEW.estatus) = '' THEN
             NEW.estatus := 'Pendiente';
+        ELSIF LOWER(TRIM(NEW.estatus)) IN ('en picking', 'picking', 'en preparacion', 'en preparación', 'en despacho', 'en proceso') THEN
+            NEW.estatus := 'En Proceso';
+        ELSIF LOWER(TRIM(NEW.estatus)) IN ('despachado', 'completada', 'completado', 'entregado') THEN
+            NEW.estatus := 'Completada';
+        ELSIF LOWER(TRIM(NEW.estatus)) IN ('cancelada', 'cancelado') THEN
+            NEW.estatus := 'Cancelada';
+        ELSIF LOWER(TRIM(NEW.estatus)) = 'pendiente' THEN
+            NEW.estatus := 'Pendiente';
         END IF;
 
         IF NEW.estatus NOT IN ('Pendiente', 'En Proceso', 'Completada', 'Cancelada') THEN
@@ -196,6 +227,28 @@ CREATE TRIGGER trg_validar_transicion_orden_salida
 BEFORE INSERT OR UPDATE ON ORDEN_SALIDA
 FOR EACH ROW
 EXECUTE FUNCTION fn_validar_transicion_orden_salida();
+
+CREATE OR REPLACE FUNCTION fn_auditar_orden_salida()
+RETURNS TRIGGER AS $func$
+BEGIN
+    IF TG_OP = 'INSERT' THEN
+        INSERT INTO BITACORA_ORDENES (ID_Orden, Operacion, Estatus_Anterior, Estatus_Nuevo, ID_Empleado, Fecha_Hora)
+        VALUES (NEW.id_orden, 'CREACIÓN', NULL, NEW.estatus, NEW.id_empleado, COALESCE(NEW.fecha_emision, CURRENT_TIMESTAMP));
+        RETURN NEW;
+    ELSIF TG_OP = 'UPDATE' AND NEW.estatus IS DISTINCT FROM OLD.estatus THEN
+        INSERT INTO BITACORA_ORDENES (ID_Orden, Operacion, Estatus_Anterior, Estatus_Nuevo, ID_Empleado, Fecha_Hora)
+        VALUES (NEW.id_orden, 'CAMBIO DE ESTATUS', OLD.estatus, NEW.estatus, NEW.id_empleado, CURRENT_TIMESTAMP);
+        RETURN NEW;
+    END IF;
+    RETURN NEW;
+END;
+$func$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS trg_auditar_orden_salida ON ORDEN_SALIDA;
+CREATE TRIGGER trg_auditar_orden_salida
+AFTER INSERT OR UPDATE ON ORDEN_SALIDA
+FOR EACH ROW
+EXECUTE FUNCTION fn_auditar_orden_salida();
 """
 
 
@@ -327,11 +380,12 @@ def _asegurar_estatus_ordenes():
             cur.execute("""
                 UPDATE ORDEN_SALIDA
                 SET Estatus = CASE
-                    WHEN LOWER(TRIM(Estatus)) IN ('en preparacion', 'en preparación', 'en proceso', 'picking', 'en despacho') THEN 'En Proceso'
+                    WHEN LOWER(TRIM(Estatus)) IN ('en picking', 'picking', 'en preparacion', 'en preparación', 'en proceso', 'en despacho') THEN 'En Proceso'
                     WHEN LOWER(TRIM(Estatus)) IN ('despachado', 'completada', 'completado', 'entregado') THEN 'Completada'
                     WHEN LOWER(TRIM(Estatus)) IN ('cancelado', 'cancelada') THEN 'Cancelada'
                     ELSE 'Pendiente'
-                END;
+                END
+                WHERE Estatus NOT IN ('Pendiente', 'En Proceso', 'Completada', 'Cancelada');
             """)
 
             cur.execute("""
@@ -343,9 +397,11 @@ def _asegurar_estatus_ordenes():
 
 
 def _asegurar_triggers_bd():
-    """Instala o actualiza los triggers desde 03-triggers.sql o desde el respaldo."""
+    """Instala o actualiza los triggers y la bitácora desde SQL o respaldo."""
     rutas_posibles = [
+        "/app/db/init/007-triggers-piston.sql",
         "/app/db/init/03-triggers.sql",
+        "/docker-entrypoint-initdb.d/007-triggers-piston.sql",
         "/docker-entrypoint-initdb.d/03-triggers.sql",
         os.path.join(os.path.dirname(__file__), "03-triggers.sql"),
     ]
@@ -356,12 +412,36 @@ def _asegurar_triggers_bd():
                 sql_triggers = f.read()
             break
 
-    if not sql_triggers:
-        sql_triggers = SQL_TRIGGERS_FALLBACK
-
     with get_conn() as conn:
         with conn.cursor() as cur:
-            cur.execute(sql_triggers)
+            if sql_triggers:
+                cur.execute(sql_triggers)
+            cur.execute(SQL_TRIGGERS_FALLBACK)
+            conn.commit()
+
+
+def _sincronizar_bitacora_inicial():
+    """
+    Inserta en BITACORA_ORDENES únicamente las órdenes existentes que aún no tienen
+    ningún registro en la bitácora, sin modificar ni borrar registros anteriores.
+    """
+    with get_conn() as conn:
+        with conn.cursor() as cur:
+            cur.execute("""
+                INSERT INTO BITACORA_ORDENES (ID_Orden, Operacion, Estatus_Anterior, Estatus_Nuevo, ID_Empleado, Fecha_Hora)
+                SELECT
+                    o.id_orden,
+                    'ESTADO ACTUAL',
+                    NULL,
+                    o.estatus,
+                    o.id_empleado,
+                    COALESCE(o.fecha_emision, CURRENT_TIMESTAMP)
+                FROM ORDEN_SALIDA o
+                WHERE NOT EXISTS (
+                    SELECT 1 FROM BITACORA_ORDENES b WHERE b.id_orden = o.id_orden
+                )
+                ORDER BY o.id_orden ASC;
+            """)
             conn.commit()
 
 
@@ -402,34 +482,57 @@ def _aplicar_migraciones_y_poblar_csv():
 
             if not ya_poblada and os.path.isdir("/app/datos"):
                 log_poblado("Iniciando carga de datos desde archivos CSV...")
-                for idx, (tabla, archivo, columnas, pk_cols) in enumerate(TABLAS_CSV, start=1):
-                    ruta_csv = os.path.join("/app/datos", archivo)
-                    if not os.path.exists(ruta_csv):
-                        resultados_carga.append((tabla, 0, 0, "CSV no encontrado"))
-                        log_barra_progreso(idx, total_tablas, f"{tabla} (omitido)")
-                        continue
+                cur.execute("ALTER TABLE ORDEN_SALIDA DISABLE TRIGGER USER;")
+                cur.execute("ALTER TABLE DETALLE_ORDEN DISABLE TRIGGER USER;")
+                try:
+                    for idx, (tabla, archivo, columnas, pk_cols) in enumerate(TABLAS_CSV, start=1):
+                        ruta_csv = os.path.join("/app/datos", archivo)
+                        if not os.path.exists(ruta_csv):
+                            resultados_carga.append((tabla, 0, 0, "CSV no encontrado"))
+                            log_barra_progreso(idx, total_tablas, f"{tabla} (omitido)")
+                            continue
 
-                    stg_table = f"stg_{tabla.lower()}"
-                    cur.execute(f"CREATE TEMP TABLE {stg_table} (LIKE {tabla} INCLUDING DEFAULTS) ON COMMIT DROP;")
+                        stg_table = f"stg_{tabla.lower()}"
+                        cur.execute(f"CREATE TEMP TABLE {stg_table} (LIKE {tabla} INCLUDING DEFAULTS) ON COMMIT DROP;")
 
-                    cols_sql = ", ".join(columnas)
-                    with open(ruta_csv, "r", encoding="utf-8-sig") as f:
-                        with cur.copy(f"COPY {stg_table} ({cols_sql}) FROM STDIN WITH (FORMAT csv, HEADER true)") as copy:
-                            while data := f.read(8192):
-                                copy.write(data)
+                        cols_sql = ", ".join(columnas)
+                        with open(ruta_csv, "r", encoding="utf-8-sig") as f:
+                            with cur.copy(f"COPY {stg_table} ({cols_sql}) FROM STDIN WITH (FORMAT csv, HEADER true)") as copy:
+                                while data := f.read(8192):
+                                    copy.write(data)
 
-                    pk_sql = ", ".join(pk_cols)
-                    cur.execute(f"""
-                        INSERT INTO {tabla} ({cols_sql})
-                        SELECT {cols_sql} FROM {stg_table}
-                        ON CONFLICT ({pk_sql}) DO NOTHING;
-                    """)
-                    insertados = cur.rowcount
+                        pk_sql = ", ".join(pk_cols)
+                        if tabla == "ORDEN_SALIDA":
+                            cur.execute(f"""
+                                INSERT INTO ORDEN_SALIDA (ID_Orden, Fecha_Emision, Estatus, ID_Empleado)
+                                SELECT
+                                    ID_Orden,
+                                    Fecha_Emision,
+                                    CASE
+                                        WHEN LOWER(TRIM(Estatus)) IN ('en picking', 'picking', 'en preparacion', 'en preparación', 'en proceso', 'en despacho') THEN 'En Proceso'
+                                        WHEN LOWER(TRIM(Estatus)) IN ('despachado', 'completada', 'completado', 'entregado') THEN 'Completada'
+                                        WHEN LOWER(TRIM(Estatus)) IN ('cancelado', 'cancelada') THEN 'Cancelada'
+                                        ELSE 'Pendiente'
+                                    END,
+                                    ID_Empleado
+                                FROM {stg_table}
+                                ON CONFLICT ({pk_sql}) DO NOTHING;
+                            """)
+                        else:
+                            cur.execute(f"""
+                                INSERT INTO {tabla} ({cols_sql})
+                                SELECT {cols_sql} FROM {stg_table}
+                                ON CONFLICT ({pk_sql}) DO NOTHING;
+                            """)
+                        insertados = cur.rowcount
 
-                    cur.execute(f"SELECT COUNT(*) AS total FROM {tabla};")
-                    total_actual = cur.fetchone()["total"]
-                    resultados_carga.append((tabla, insertados, total_actual, "Cargado CSV"))
-                    log_barra_progreso(idx, total_tablas, f"{tabla} (+{insertados} registros)")
+                        cur.execute(f"SELECT COUNT(*) AS total FROM {tabla};")
+                        total_actual = cur.fetchone()["total"]
+                        resultados_carga.append((tabla, insertados, total_actual, "Cargado CSV"))
+                        log_barra_progreso(idx, total_tablas, f"{tabla} (+{insertados} registros)")
+                finally:
+                    cur.execute("ALTER TABLE ORDEN_SALIDA ENABLE TRIGGER USER;")
+                    cur.execute("ALTER TABLE DETALLE_ORDEN ENABLE TRIGGER USER;")
             else:
                 log_poblado("Verificando tablas precargadas en PostgreSQL...")
                 for idx, (tabla, _archivo, _columnas, _pk_cols) in enumerate(TABLAS_CSV, start=1):
@@ -458,10 +561,11 @@ def on_startup():
     for _ in range(10):
         try:
             _asegurar_tabla_credenciales()
-            _aplicar_migraciones_y_poblar_csv()
             _asegurar_estatus_ordenes()
             _asegurar_triggers_bd()
-            log_poblado("Base de datos y triggers listos y operativos.")
+            _aplicar_migraciones_y_poblar_csv()
+            _sincronizar_bitacora_inicial()
+            log_poblado("Base de datos, triggers y bitácora listos y operativos.")
             break
         except Exception as e:
             log_poblado(f"reintentando inicialización ({e})")
@@ -532,11 +636,74 @@ class OrdenIn(BaseModel):
 
 
 # ============================================================================
-# 5. Funciones Auxiliares de Negocio (Reportes y Órdenes Propias)
+# 5. Funciones Auxiliares de Negocio (Reportes, Bitácora y Órdenes Propias)
 # ============================================================================
 
+def _consultar_bitacora_bd(cur) -> list[dict]:
+    """Consulta la tabla de auditoría de órdenes ordenando los eventos más recientes primero."""
+    cur.execute("""
+        SELECT table_name
+        FROM information_schema.tables
+        WHERE table_schema = 'public'
+          AND (table_name ILIKE '%bitacora%' OR table_name ILIKE '%auditoria%')
+        ORDER BY CASE WHEN table_name = 'bitacora_ordenes' THEN 0 ELSE 1 END
+        LIMIT 1;
+    """)
+    tbl_row = cur.fetchone()
+    if not tbl_row:
+        return []
+
+    tabla_bitacora = tbl_row["table_name"]
+    cur.execute("""
+        SELECT column_name
+        FROM information_schema.columns
+        WHERE table_schema = 'public' AND table_name = %s;
+    """, (tabla_bitacora,))
+    cols = {r["column_name"] for r in cur.fetchall()}
+
+    id_col = "id_evento" if "id_evento" in cols else ("id_bitacora" if "id_bitacora" in cols else ("id" if "id" in cols else None))
+    orden_col = "id_orden" if "id_orden" in cols else None
+    op_col = "operacion" if "operacion" in cols else ("accion" if "accion" in cols else None)
+    ant_col = "estatus_anterior" if "estatus_anterior" in cols else None
+    nvo_col = "estatus_nuevo" if "estatus_nuevo" in cols else ("estatus" if "estatus" in cols else None)
+    emp_col = "id_empleado" if "id_empleado" in cols else None
+    fecha_col = "fecha_hora" if "fecha_hora" in cols else ("fecha" if "fecha" in cols else ("creado_en" if "creado_en" in cols else None))
+
+    if not orden_col:
+        return []
+
+    sel_id = f"b.{id_col}" if id_col else "ROW_NUMBER() OVER (ORDER BY b.id_orden)"
+    sel_op = f"b.{op_col}" if op_col else "'CAMBIO DE ESTATUS'"
+    if ant_col and nvo_col:
+        sel_trans = f"COALESCE(b.{ant_col} || ' → ' || b.{nvo_col}, 'Estado inicial → ' || b.{nvo_col})"
+    elif nvo_col:
+        sel_trans = f"b.{nvo_col}"
+    else:
+        sel_trans = "'—'"
+
+    join_emp = f"LEFT JOIN EMPLEADO e ON b.{emp_col} = e.id_empleado" if emp_col else ""
+    sel_resp = "COALESCE(e.nombre || ' (' || e.turno || ')', 'Sistema / Admin')" if emp_col else "'Sistema / Admin'"
+    sel_fecha = f"b.{fecha_col}" if fecha_col else "CURRENT_TIMESTAMP"
+    order_by = f"b.{id_col} DESC" if id_col else f"{sel_fecha} DESC"
+
+    cur.execute(f"""
+        SELECT
+            {sel_id} AS id_evento,
+            b.{orden_col} AS id_orden,
+            {sel_op} AS operacion,
+            {sel_trans} AS transicion,
+            {sel_resp} AS responsable,
+            {sel_fecha} AS fecha_hora
+        FROM {tabla_bitacora} b
+        {join_emp}
+        ORDER BY {order_by}
+        LIMIT 500;
+    """)
+    return cur.fetchall()
+
+
 def _consultar_reportes_bd():
-    """Consulta las tres vistas analíticas para la pestaña de Reportes Gerenciales."""
+    """Consulta las vistas analíticas y la bitácora para Reportes Gerenciales."""
     with get_conn() as conn:
         with conn.cursor() as cur:
             cur.execute("""
@@ -581,17 +748,21 @@ def _consultar_reportes_bd():
             """)
             ubicaciones_capacidad = cur.fetchall()
 
+            bitacora = _consultar_bitacora_bd(cur)
+
     return {
         "stock_por_ubicacion": stock_ubicacion,
         "eficiencia_recoleccion": eficiencia,
         "ubicaciones_vacias": ubicaciones_capacidad,
+        "bitacora_auditoria": bitacora,
     }
+
 
 def _cambiar_estatus_orden_propia(id_orden: int, nuevo_estatus: str, user: dict) -> dict:
     """
     Valida que la orden pertenezca al empleado en sesión (o que sea la cuenta
-    maestra de Administrador del .env) y delega la validación de la transición
-    de estado al trigger trg_validar_transicion_orden_salida.
+    maestra de Administrador del .env) y delega la transición y registro en bitácora
+    a los triggers de PostgreSQL sin tocar registros históricos anteriores.
     """
     es_admin_maestro = user["id_empleado"] is None and user.get("role") == "admin"
 
@@ -901,8 +1072,11 @@ def cambiar_rol_empleado(
 # ============================================================================
 
 @app.get("/api/catalogos")
-def obtener_catalogos(_user: dict = Depends(verificar_usuario)):
-    """Retorna categorías, ubicaciones físicas y plantilla de empleados."""
+def obtener_catalogos(user: dict = Depends(verificar_usuario)):
+    """
+    Retorna categorías, ubicaciones físicas y plantilla de empleados.
+    Los correos y roles de acceso solo se incluyen cuando consulta un Administrador.
+    """
     _asegurar_tabla_credenciales()
     with get_conn() as conn:
         with conn.cursor() as cur:
@@ -910,12 +1084,19 @@ def obtener_catalogos(_user: dict = Depends(verificar_usuario)):
             categorias = cur.fetchall()
             cur.execute("SELECT * FROM UBICACION ORDER BY Zona, Pasillo, Rack, Nivel;")
             ubicaciones = cur.fetchall()
-            cur.execute("""
-                SELECT e.*, c.email AS correo_acceso, COALESCE(c.rol, 'empleado') AS rol_acceso
-                FROM EMPLEADO e
-                LEFT JOIN CREDENCIAL_EMPLEADO c ON e.id_empleado = c.id_empleado
-                ORDER BY e.ID_Empleado;
-            """)
+            if user["role"] == "admin":
+                cur.execute("""
+                    SELECT e.*, c.email AS correo_acceso, COALESCE(c.rol, 'empleado') AS rol_acceso
+                    FROM EMPLEADO e
+                    LEFT JOIN CREDENCIAL_EMPLEADO c ON e.id_empleado = c.id_empleado
+                    ORDER BY e.ID_Empleado;
+                """)
+            else:
+                cur.execute("""
+                    SELECT id_empleado, nombre, turno, certificacion_montacargas
+                    FROM EMPLEADO
+                    ORDER BY ID_Empleado;
+                """)
             empleados = cur.fetchall()
     return {
         "categorias": categorias,
@@ -1088,7 +1269,6 @@ def registrar_salida(mov: MovimientoInventarioIn, _user: dict = Depends(verifica
 # ============================================================================
 
 @app.get("/api/ordenes")
-@app.get("/api/ordenes")
 def listar_ordenes(user: dict = Depends(verificar_usuario)):
     where_clause = ""
     params = ()
@@ -1109,7 +1289,7 @@ def listar_ordenes(user: dict = Depends(verificar_usuario)):
         GROUP BY o.id_orden, o.fecha_emision, o.estatus, e.id_empleado, e.nombre, e.turno
         ORDER BY
             CASE
-                WHEN o.estatus = 'En Despacho' THEN 1
+                WHEN o.estatus = 'En Proceso' THEN 1
                 WHEN o.estatus = 'Pendiente' THEN 2
                 ELSE 3
             END ASC,
@@ -1120,7 +1300,7 @@ def listar_ordenes(user: dict = Depends(verificar_usuario)):
         with conn.cursor() as cur:
             cur.execute(sql, params)
             return cur.fetchall()
-        
+
 
 @app.post("/api/ordenes")
 def crear_orden(orden: OrdenIn, user: dict = Depends(verificar_usuario)):
@@ -1171,12 +1351,12 @@ def cancelar_orden(id_orden: int, user: dict = Depends(verificar_usuario)):
 
 
 # ============================================================================
-# 10. Endpoints de Reportes Gerenciales y Exportación PDF
+# 10. Endpoints de Reportes Gerenciales y Exportación PDF (Solo Administrador)
 # ============================================================================
 
 @app.get("/api/reportes")
-def obtener_reportes(_user: dict = Depends(verificar_usuario)):
-    """Devuelve los indicadores gerenciales para consulta en pantalla."""
+def obtener_reportes(_admin: dict = Depends(verificar_admin)):
+    """Devuelve los indicadores gerenciales y bitácora a cuentas de Administrador."""
     return _consultar_reportes_bd()
 
 
