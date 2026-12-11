@@ -38,7 +38,7 @@
   * Agrupación (`GROUP BY` y `HAVING` vs. `WHERE`) (3 consultas): [04-agrupacion.sql](practica9-12/consultas/04-agrupacion.sql)
   * Reuniones (interna, externa, autorreunión y de 3 o más tablas) (4 consultas): [05-reuniones.sql](practica9-12/consultas/05-reuniones.sql)
 * **Ejercicio 3.2: Preguntas 21 a 40 de `universidad_avanzada`:** *(Pendiente de enlace por el integrante asignado)*
-* **Ejercicio 3.3: Rendimiento e índices (`EXPLAIN ANALYZE`):** *(Pendiente de enlace por el integrante asignado)*
+* **Ejercicio 3.3: Rendimiento e índices (`EXPLAIN ANALYZE`):** [rendimiento.md](practica9-12/consultas/rendimiento.md)
 * **Ejercicio 3.4: Consultas analíticas sobre el almacén asignado:** [consultas-almacen.sql](practica9-12/consultas/consultas-almacen.sql)
 
 #### Parte 4. Disparadores y procedimientos almacenados
