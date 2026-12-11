@@ -244,13 +244,24 @@ class DBClient {
 
   _initStaticState() {
     if (!sessionStorage.getItem(this.storageKey)) {
-      sessionStorage.setItem(this.storageKey, JSON.stringify(window.MOCK_DB));
+      const inicial = structuredClone(window.MOCK_DB);
+      inicial.bitacora = (inicial.ordenes || []).map((o, idx) => ({
+        id_evento: idx + 1,
+        id_orden: Number(o.id_orden),
+        operacion: "ESTADO ACTUAL",
+        transicion: `Estado inicial → ${o.estatus}`,
+        responsable: `${o.empleado} (${o.turno})`,
+        fecha_hora: o.fecha_emision || new Date().toISOString(),
+      }));
+      sessionStorage.setItem(this.storageKey, JSON.stringify(inicial));
     }
   }
 
   _getStaticDB() {
     this._initStaticState();
-    return JSON.parse(sessionStorage.getItem(this.storageKey));
+    const db = JSON.parse(sessionStorage.getItem(this.storageKey));
+    if (!Array.isArray(db.bitacora)) db.bitacora = [];
+    return db;
   }
 
   _saveStaticDB(db) {
@@ -438,14 +449,23 @@ class DBClient {
       const emp = db.catalogos.empleados.find((e) => Number(e.id_empleado) === Number(payload.id_empleado));
       if (!emp) throw new Error("Empleado no encontrado.");
 
+      const ahora = new Date().toISOString();
       db.ordenes.unshift({
         id_orden: Number(payload.id_orden),
-        fecha_emision: new Date().toISOString(),
+        fecha_emision: ahora,
         estatus: "Pendiente",
         id_empleado: emp.id_empleado,
         empleado: emp.nombre,
         turno: emp.turno,
         resumen_productos: `${payload.sku} (x${payload.cantidad_pedida})`,
+      });
+      db.bitacora.unshift({
+        id_evento: db.bitacora.length + 1,
+        id_orden: Number(payload.id_orden),
+        operacion: "CREACIÓN",
+        transicion: "Registro inicial → Pendiente",
+        responsable: `${emp.nombre} (${emp.turno})`,
+        fecha_hora: ahora,
       });
       this._saveStaticDB(db);
       return { message: "Orden asignada en estatus Pendiente (sesión estática)." };
@@ -460,14 +480,12 @@ class DBClient {
     return res.json();
   }
 
-  /**
-   * Replica en modo estático la misma máquina de estados validada por trigger en PostgreSQL.
-   */
   _actualizarOrdenEstatica(idOrden, nuevoEstatus) {
     const db = this._getStaticDB();
     const orden = db.ordenes.find((o) => Number(o.id_orden) === Number(idOrden));
     if (!orden) throw new Error("Orden no encontrada.");
 
+    const anterior = orden.estatus;
     const actual = String(orden.estatus || "").trim().toLowerCase();
     if (nuevoEstatus === "En Proceso" && actual !== "pendiente") {
       throw new Error("Solo las órdenes en estatus Pendiente pueden pasar a En Proceso.");
@@ -480,6 +498,14 @@ class DBClient {
     }
 
     orden.estatus = nuevoEstatus;
+    db.bitacora.unshift({
+      id_evento: db.bitacora.length + 1,
+      id_orden: Number(idOrden),
+      operacion: "CAMBIO DE ESTATUS",
+      transicion: `${anterior} → ${nuevoEstatus}`,
+      responsable: `${orden.empleado} (${orden.turno})`,
+      fecha_hora: new Date().toISOString(),
+    });
     this._saveStaticDB(db);
     return { message: `Orden #${idOrden} actualizada a '${nuevoEstatus}' en sesión estática.` };
   }
@@ -521,7 +547,7 @@ class DBClient {
   }
 
   // ==========================================================================
-  // 6. Reportes Gerenciales
+  // 6. Reportes Gerenciales y Bitácora (Exclusivo Administrador en PostgreSQL)
   // ==========================================================================
 
   async getReportes() {
@@ -567,10 +593,23 @@ class DBClient {
         stock_por_ubicacion,
         eficiencia_recoleccion,
         ubicaciones_vacias,
+        bitacora_auditoria: db.bitacora,
+      };
+    }
+
+    if (!this.isAdmin()) {
+      return {
+        stock_por_ubicacion: [],
+        eficiencia_recoleccion: [],
+        ubicaciones_vacias: [],
+        bitacora_auditoria: [],
       };
     }
 
     const res = await this._authFetch(`${this.apiBase}/reportes`);
+    if (!res.ok) {
+      throw new Error((await res.json()).detail || "No autorizado para consultar reportes.");
+    }
     return res.json();
   }
 }
