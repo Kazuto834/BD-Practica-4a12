@@ -13,6 +13,7 @@ let cacheInventario = [];
 let cacheProductos = [];
 let cacheOrdenes = [];
 let cacheEmpleados = [];
+let cacheUbicaciones = [];
 let cacheReportes = {
   stock_por_ubicacion: [],
   eficiencia_recoleccion: [],
@@ -423,6 +424,88 @@ function reubicarBadgeStockAInventario() {
 }
 
 /**
+ * Filtra dinámicamente el selector Coordenada Física (#mov-ubicacion):
+ * - En "salida": deja únicamente los racks donde cantidad > 0 para el SKU elegido,
+ *   eliminando por completo los racks vacíos o sin ese producto.
+ * - En "entrada": muestra todas las coordenadas físicas del almacén.
+ */
+function actualizarUbicacionesMovimiento() {
+  const tipoEl = document.getElementById("mov-tipo");
+  const skuEl = document.getElementById("mov-sku");
+  const ubicacionEl = document.getElementById("mov-ubicacion");
+  const cantEl = document.getElementById("mov-cantidad");
+  if (!tipoEl || !skuEl || !ubicacionEl) return;
+
+  const tipo = tipoEl.value;
+  const sku = skuEl.value;
+  const ubicacionPrevia = ubicacionEl.value || ultimaSeleccionFormularios.movUbicacion;
+
+  // Mapa id_ubicacion -> unidades disponibles para el SKU seleccionado
+  const stockPorUbicacion = new Map();
+  for (const item of cacheInventario) {
+    if (String(item.sku) === String(sku)) {
+      const cant = Number(item.cantidad || 0);
+      if (cant > 0) {
+        const idUb = String(item.id_ubicacion);
+        stockPorUbicacion.set(idUb, (stockPorUbicacion.get(idUb) || 0) + cant);
+      }
+    }
+  }
+
+  const ubicacionesFiltradas =
+    tipo === "salida"
+      ? cacheUbicaciones.filter((u) => (stockPorUbicacion.get(String(u.id_ubicacion)) || 0) > 0)
+      : [...cacheUbicaciones];
+
+  if (ubicacionesFiltradas.length === 0) {
+    ubicacionEl.innerHTML = `<option value="">Sin racks con stock disponible para este SKU</option>`;
+    ubicacionEl.disabled = true;
+    ultimaSeleccionFormularios.movUbicacion = "";
+  } else {
+    ubicacionEl.disabled = false;
+    ubicacionEl.innerHTML = ubicacionesFiltradas
+      .map((u) => {
+        const cantEnRack = stockPorUbicacion.get(String(u.id_ubicacion)) || 0;
+        const coord = `${u.zona}-${u.pasillo}-${u.rack}-${u.nivel}`;
+        const detalle =
+          tipo === "salida"
+            ? `${cantEnRack} u. disponibles — ${u.tipo_almacenaje}`
+            : cantEnRack > 0
+              ? `${u.tipo_almacenaje} (${cantEnRack} u. actuales)`
+              : u.tipo_almacenaje;
+        return `<option value="${u.id_ubicacion}">${coord} (${detalle})</option>`;
+      })
+      .join("");
+
+    // Conserva la coordenada previa solo si sigue teniendo stock (en salida) o existe
+    if (
+      ubicacionPrevia &&
+      ubicacionesFiltradas.some((u) => String(u.id_ubicacion) === String(ubicacionPrevia))
+    ) {
+      ubicacionEl.value = String(ubicacionPrevia);
+    } else {
+      ubicacionEl.selectedIndex = 0;
+    }
+    ultimaSeleccionFormularios.movUbicacion = ubicacionEl.value;
+  }
+
+  sincronizarSelectBuscable("mov-ubicacion", "Escribe zona, pasillo o rack...");
+  actualizarIndicadoresStockDisponible();
+
+  if (cantEl) {
+    const stockRackActual = stockPorUbicacion.get(String(ubicacionEl.value)) || 0;
+    if (tipo === "salida" && stockRackActual > 0) {
+      cantEl.max = String(stockRackActual);
+      if (Number(cantEl.value) > stockRackActual) {
+        cantEl.value = String(stockRackActual);
+      }
+    } else {
+      cantEl.removeAttribute("max");
+    }
+  }
+}
+
+/**
  * Actualiza el indicador "Stock disponible" en Inventario Físico
  * según el producto (#mov-sku) y ubicación (#mov-ubicacion) seleccionados.
  */
@@ -434,6 +517,8 @@ function actualizarIndicadoresStockDisponible() {
 
   const skuMov = document.getElementById("mov-sku")?.value || "";
   const ubiMov = Number(document.getElementById("mov-ubicacion")?.value || 0);
+  const tipoMov = document.getElementById("mov-tipo")?.value || "";
+  const cantEl = document.getElementById("mov-cantidad");
 
   if (!skuMov) {
     badge.textContent = "Stock disponible: —";
@@ -450,6 +535,17 @@ function actualizarIndicadoresStockDisponible() {
     : cacheInventario
         .filter((i) => i.sku === skuMov)
         .reduce((acc, i) => acc + Number(i.cantidad), 0);
+
+  if (cantEl) {
+    if (tipoMov === "salida" && stockCelda > 0) {
+      cantEl.max = String(stockCelda);
+      if (Number(cantEl.value) > stockCelda) {
+        cantEl.value = String(stockCelda);
+      }
+    } else {
+      cantEl.removeAttribute("max");
+    }
+  }
 
   badge.textContent = `Stock disponible: ${stockCelda} u. en rack (${stockGlobal} u. total)`;
 }
@@ -2047,6 +2143,7 @@ async function cargarTodo() {
     cacheProductos = productos;
     cacheOrdenes = ordenes;
     cacheEmpleados = catalogos.empleados;
+    cacheUbicaciones = catalogos.ubicaciones;
     cacheReportes = {
       ...reportes,
       bitacora_auditoria: reportes.bitacora_auditoria || [],
@@ -2055,10 +2152,6 @@ async function cargarTodo() {
     const skuOptions = productos.map((p) => `<option value="${p.sku}">${p.sku} — ${p.nombre}</option>`).join("");
     document.getElementById("mov-sku").innerHTML = skuOptions;
     document.getElementById("ord-sku").innerHTML = skuOptions;
-
-    document.getElementById("mov-ubicacion").innerHTML = catalogos.ubicaciones
-      .map((u) => `<option value="${u.id_ubicacion}">${u.zona}-${u.pasillo}-${u.rack}-${u.nivel} (${u.tipo_almacenaje})</option>`)
-      .join("");
 
     document.getElementById("prod-categoria").innerHTML = catalogos.categorias
       .map((c) => `<option value="${c.id_categoria}">${c.nombre}</option>`)
@@ -2083,21 +2176,20 @@ async function cargarTodo() {
     // Restaura la última selección operativa para no perder el contexto tras ejecutar una acción
     restaurarSeleccionSelect("mov-tipo", prevMovTipo);
     restaurarSeleccionSelect("mov-sku", prevMovSku);
-    restaurarSeleccionSelect("mov-ubicacion", prevMovUbicacion);
+    ultimaSeleccionFormularios.movUbicacion = prevMovUbicacion;
     restaurarSeleccionSelect("ord-sku", prevOrdSku);
     if (!selectEmpleado.disabled) {
       restaurarSeleccionSelect("ord-empleado", prevOrdEmpleado);
     }
 
     sincronizarSelectBuscable("mov-sku", "Escribe SKU o nombre de producto...");
-    sincronizarSelectBuscable("mov-ubicacion", "Escribe zona, pasillo o rack...");
+    actualizarUbicacionesMovimiento();
     sincronizarSelectBuscable("ord-sku", "Escribe SKU o nombre de producto...");
     sincronizarSelectBuscable("ord-empleado", "Escribe nombre del empleado...");
 
     const maxOrden = ordenes.reduce((max, o) => Math.max(max, Number(o.id_orden)), 5000);
     document.getElementById("ord-id").value = maxOrden + 1;
 
-    actualizarIndicadoresStockDisponible();
     aplicarFiltroInventario();
     aplicarFiltroProductos();
     aplicarFiltroOrdenes();
@@ -2169,11 +2261,12 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   document.getElementById("mov-tipo")?.addEventListener("change", (e) => {
     ultimaSeleccionFormularios.movTipo = e.target.value;
+    actualizarUbicacionesMovimiento();
   });
 
   document.getElementById("mov-sku")?.addEventListener("change", (e) => {
     ultimaSeleccionFormularios.movSku = e.target.value;
-    actualizarIndicadoresStockDisponible();
+    actualizarUbicacionesMovimiento();
   });
 
   document.getElementById("mov-ubicacion")?.addEventListener("change", (e) => {
@@ -2201,6 +2294,10 @@ document.addEventListener("DOMContentLoaded", async () => {
       const tipo = document.getElementById("mov-tipo").value;
       const sku = document.getElementById("mov-sku").value;
       const idUbicacion = Number(document.getElementById("mov-ubicacion").value);
+      if (!idUbicacion) {
+        showAlert("No hay una ubicación con stock disponible para realizar la salida de este producto.");
+        return;
+      }
 
       ultimaSeleccionFormularios.movTipo = tipo;
       ultimaSeleccionFormularios.movSku = sku;
