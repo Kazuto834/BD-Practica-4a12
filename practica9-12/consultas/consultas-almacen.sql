@@ -1,44 +1,81 @@
--- 3.4.1 Acumulado histórico por dependencia ejecutora y ranking anual de inversión asignada
+-- 3.4.1 Acumulado histórico por constructora y ranking anual de presupuesto total
+-- Adaptado a warehouse.fact_obra_mensual, warehouse.dim_tiempo y warehouse.dim_constructora
 SELECT
-  anio_ejercicio,
-  dependencia_ejecutora,
-  COUNT(*) AS total_obras,
-  SUM(monto_asignado) AS monto_anual,
-  SUM(SUM(monto_asignado)) OVER (
-    PARTITION BY dependencia_ejecutora
-    ORDER BY anio_ejercicio
-  ) AS acumulado_dependencia,
+  dt.anio AS anio_ejercicio,
+  COALESCE(dc.nombre_constructora, 'Sin constructora') AS constructora,
+  COUNT(DISTINCT fom.obra_key) AS total_obras,
+  SUM(fom.presupuesto_total) AS monto_anual,
+  SUM(SUM(fom.presupuesto_total)) OVER (
+    PARTITION BY COALESCE(dc.nombre_constructora, 'Sin constructora')
+    ORDER BY dt.anio
+  ) AS acumulado_constructora,
   RANK() OVER (
-    PARTITION BY anio_ejercicio
-    ORDER BY SUM(monto_asignado) DESC
+    PARTITION BY dt.anio
+    ORDER BY SUM(fom.presupuesto_total) DESC
   ) AS ranking_anual
-FROM obra_publica_dw
-GROUP BY anio_ejercicio, dependencia_ejecutora
-ORDER BY anio_ejercicio, ranking_anual;
-
--- 3.4.2 Participación porcentual del monto ejercido por tipo de obra dentro de cada municipio
-SELECT
-  municipio,
-  tipo_obra,
-  SUM(monto_ejercido) AS ejercido_tipo,
-  ROUND(
-    100.0 * SUM(monto_ejercido) / NULLIF(SUM(SUM(monto_ejercido)) OVER (PARTITION BY municipio), 0),
-    2
-  ) AS porcentaje_en_municipio
-FROM obra_publica_dw
-GROUP BY municipio, tipo_obra
-ORDER BY municipio, ejercido_tipo DESC;
-
--- 3.4.3 Variación interanual del monto modificado por rubro de obra
-SELECT
-  rubro_obra,
+FROM warehouse.fact_obra_mensual fom
+JOIN warehouse.dim_tiempo dt
+  ON fom.tiempo_key = dt.tiempo_key
+JOIN warehouse.dim_obra do_dim
+  ON fom.obra_key = do_dim.obra_key
+LEFT JOIN warehouse.dim_constructora dc
+  ON do_dim.constructora_key = dc.constructora_key
+WHERE do_dim.es_actual = true
+GROUP BY
+  dt.anio,
+  COALESCE(dc.nombre_constructora, 'Sin constructora')
+ORDER BY
   anio_ejercicio,
-  SUM(monto_original) AS monto_original_total,
-  SUM(monto_modificado) AS monto_modificado_total,
-  SUM(monto_modificado) - LAG(SUM(monto_modificado)) OVER (
-    PARTITION BY rubro_obra
-    ORDER BY anio_ejercicio
+  ranking_anual;
+
+-- 3.4.2 Participación porcentual del costo acumulado por etapa dentro de cada comunidad/región
+-- Adaptado a warehouse.fact_obra_mensual, warehouse.dim_obra y warehouse.dim_region
+SELECT
+  COALESCE(dr.comunidad, 'Sin comunidad') AS comunidad,
+  COALESCE(do_dim.etapa_nombre, 'Sin etapa') AS etapa_obra,
+  SUM(fom.costo_acumulado) AS ejercido_etapa,
+  ROUND(
+    100.0 * SUM(fom.costo_acumulado) / NULLIF(
+      SUM(SUM(fom.costo_acumulado)) OVER (
+        PARTITION BY COALESCE(dr.comunidad, 'Sin comunidad')
+      ),
+      0
+    ),
+    2
+  ) AS porcentaje_en_comunidad
+FROM warehouse.fact_obra_mensual fom
+JOIN warehouse.dim_obra do_dim
+  ON fom.obra_key = do_dim.obra_key
+LEFT JOIN warehouse.dim_region dr
+  ON do_dim.region_key = dr.region_key
+WHERE do_dim.es_actual = true
+GROUP BY
+  COALESCE(dr.comunidad, 'Sin comunidad'),
+  COALESCE(do_dim.etapa_nombre, 'Sin etapa')
+ORDER BY
+  comunidad,
+  ejercido_etapa DESC;
+
+-- 3.4.3 Variación interanual del saldo presupuestario por etapa de obra
+-- Adaptado a warehouse.fact_obra_mensual, warehouse.dim_obra y warehouse.dim_tiempo
+SELECT
+  COALESCE(do_dim.etapa_nombre, 'Sin etapa') AS etapa_obra,
+  dt.anio AS anio_ejercicio,
+  SUM(fom.presupuesto_total) AS presupuesto_total_anual,
+  SUM(fom.saldo_presupuesto) AS saldo_presupuesto_anual,
+  SUM(fom.saldo_presupuesto) - LAG(SUM(fom.saldo_presupuesto)) OVER (
+    PARTITION BY COALESCE(do_dim.etapa_nombre, 'Sin etapa')
+    ORDER BY dt.anio
   ) AS variacion_vs_anio_previo
-FROM obra_publica_dw
-GROUP BY rubro_obra, anio_ejercicio
-ORDER BY rubro_obra, anio_ejercicio;
+FROM warehouse.fact_obra_mensual fom
+JOIN warehouse.dim_obra do_dim
+  ON fom.obra_key = do_dim.obra_key
+JOIN warehouse.dim_tiempo dt
+  ON fom.tiempo_key = dt.tiempo_key
+WHERE do_dim.es_actual = true
+GROUP BY
+  COALESCE(do_dim.etapa_nombre, 'Sin etapa'),
+  dt.anio
+ORDER BY
+  etapa_obra,
+  anio_ejercicio;
